@@ -257,7 +257,8 @@ const handlers = {
     const ch = normalizeChannel(channel);
     if (!ch) return { ok: false, error: 'Channel tidak dikenali.' };
     const { settings } = await getLocal();
-    settings.ytChannels = [...new Set([...settings.ytChannels, ch])];
+    settings.ytAllowedChannels = [...new Set([...settings.ytAllowedChannels, ch])];
+    settings.ytBlockedChannels = settings.ytBlockedChannels.filter(c => c !== ch);
     await chrome.storage.local.set({ settings: normalizeSettings(settings) });
     return { ok: true, channel: ch };
   },

@@ -12,6 +12,7 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [x] v0.6.0 iklan: sembunyikan (YouTube & Google Search), blokir klik iklan, sembunyikan tombol CTA iklan video
 - [x] v0.7.0 Beranda pilihan: feed YouTube diganti sapaan, sisa waktu, tombol topik, kartu channel pilihan
 - [x] v0.8.0 sembunyikan video pendek (durasi < batas, juga channel whitelist) + blokir di halaman tonton
+- [x] v0.9.0 channel favorit (whitelist) selalu ada + daftar blokir terpisah; beranda: rak video terbaru per channel (otomatis 12/8/4)
 - [x] graphify: graf di `graphify-out/` (lokal, di-.gitignore) + git hook rebuild otomatis + `graphify claude install`
 
 ## Belum

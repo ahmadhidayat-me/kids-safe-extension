@@ -24,8 +24,8 @@ Ubah kapan saja lewat ikon ekstensi → **Pengaturan orang tua** (perlu password
 Buka bagian **Untuk orang tua** di halaman blokir, masukkan password, lalu:
 - **Situs diblokir** → izinkan sementara (15 menit – 2 jam).
 - **Waktu habis** → tambah waktu hari ini.
-- **Channel YouTube belum diizinkan** (mode whitelist) → tambahkan channel ke daftar.
-- **Channel YouTube diblokir** (mode blacklist) atau **video disembunyikan** → buka pengaturan untuk mengubah daftar.
+- **Channel YouTube belum diizinkan** (mode whitelist) → tambahkan channel ke daftar Channel favorit.
+- **Channel YouTube diblokir** (ada di daftar Channel yang diblokir) atau **video disembunyikan** → buka pengaturan untuk mengubah daftar.
 
 ## 4. Kunci agar tidak bisa dimatikan (penting)
 Ekstensi sendiri tidak bisa mencegah anak membuka jendela **Incognito**, profil **Tamu**, atau menghapus ekstensi.

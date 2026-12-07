@@ -75,15 +75,16 @@ const TABS = [
         id: 'homeCard',
         items: [
           ['ytHomeTopics', 'Tombol topik (satu per baris)', 'Tiap tombol membuka pencarian YouTube untuk topik itu. Emoji di depan hanya hiasan. Contoh: 🎵 Lagu anak', 'list'],
-          ['ytRecommendedChannels', 'Channel pilihan (satu per baris)', 'Ditampilkan sebagai kartu di beranda. Dalam mode whitelist, channel di Daftar channel ikut tampil otomatis. Contoh: @upinipin', 'list']
+          ['ytHomeVideosPerChannel', 'Video per channel favorit', 'Video terbaru tiap channel favorit (kartu Daftar channel) tampil di beranda. Otomatis: 1 channel = 12 video, 2–3 channel = 8, 4 atau lebih = 4.', 'select', [['0', 'Otomatis'], ['4', '4 video'], ['8', '8 video'], ['12', '12 video']]]
         ]
       },
       {
         title: 'Daftar channel',
         id: 'channelCard',
         items: [
-          ['ytChannelWhitelist', 'Mode whitelist', 'Tidak dicentang = mode blacklist.'],
-          ['ytChannels', 'Channel', 'Tulis @handle atau tempel URL channel, satu per baris. Contoh: @upinipin', 'list']
+          ['ytAllowedChannels', 'Channel favorit / whitelist (satu per baris)', 'Video terbarunya tampil di beranda YouTube. Tulis @handle atau tempel URL channel. Contoh: @cocomelon', 'list'],
+          ['ytChannelWhitelist', 'Mode whitelist: HANYA channel favorit yang boleh ditonton', 'Tidak dicentang = channel lain tetap boleh, kecuali yang diblokir.'],
+          ['ytBlockedChannels', 'Channel yang diblokir (satu per baris)', 'Selalu disembunyikan dan diblokir, di mode apa pun.', 'list']
         ]
       }
     ]
@@ -208,29 +209,30 @@ $('tabs').addEventListener('keydown', e => {
 
 selectTab(location.hash.slice(1));
 
-// ---------- daftar channel: label & penjelasan mengikuti mode ----------
+// ---------- daftar channel: ringkasan mode ----------
 const chToggle = document.querySelector('[data-key="ytChannelWhitelist"]');
-const chList = document.querySelector('[data-key="ytChannels"]');
+const chAllow = document.querySelector('[data-key="ytAllowedChannels"]');
+const chBlock = document.querySelector('[data-key="ytBlockedChannels"]');
 const chMode = document.createElement('div');
 chMode.className = 'msg';
 chMode.setAttribute('aria-live', 'polite');
-chList.closest('.field').before(chMode);
+document.querySelector('#channelCard h2').after(chMode);
+const countLines = ta => ta.value.split('\n').filter(x => x.trim()).length;
 
 function updateChannelMode() {
   const white = chToggle.checked;
-  const n = chList.value.split('\n').filter(x => x.trim()).length;
-  chList.closest('.field').querySelector('.t').textContent = white
-    ? 'Channel yang DIIZINKAN (satu per baris)'
-    : 'Channel yang DIBLOKIR (satu per baris)';
+  const a = countLines(chAllow), b = countLines(chBlock);
+  const blocked = b ? ` ${b} channel diblokir.` : '';
   chMode.className = 'msg ' + (white ? 'ok' : 'warn');
   chMode.textContent = white
-    ? `✅ Mode WHITELIST: hanya ${n} channel di daftar yang boleh ditonton. Channel lain disembunyikan dan diblokir.` +
-      (n ? '' : ' Daftar masih kosong, jadi semua video YouTube terblokir.')
-    : `⛔ Mode BLACKLIST: ${n} channel di daftar disembunyikan dan diblokir. Channel lain boleh ditonton.` +
-      (n ? '' : ' Daftar masih kosong, jadi belum ada channel yang diblokir.');
+    ? `✅ Mode WHITELIST: hanya ${a} channel favorit yang boleh ditonton; channel lain disembunyikan dan diblokir.` +
+      (a ? '' : ' Daftar favorit masih kosong, jadi semua video YouTube terblokir.') + blocked
+    : `⛔ Mode BLACKLIST: semua channel boleh, kecuali ${b} channel yang diblokir.` +
+      (a ? ` ${a} channel favorit tampil di beranda.` : ' Isi channel favorit agar videonya tampil di beranda.');
 }
 chToggle.addEventListener('change', updateChannelMode);
-chList.addEventListener('input', updateChannelMode);
+chAllow.addEventListener('input', updateChannelMode);
+chBlock.addEventListener('input', updateChannelMode);
 
 // ---------- bahasa video: ringkasan status ----------
 const langToggle = document.querySelector('[data-key="ytLangFilter"]');
@@ -321,7 +323,7 @@ document.querySelector('[data-key="childAge"]').addEventListener('input', update
 
 $('applyAge').addEventListener('click', () => {
   const s = read();
-  fill(settingsForAge(s.childAge, { childName: s.childName, keywords: s.keywords, customBlocklist: s.customBlocklist, allowlist: s.allowlist, ytChannels: s.ytChannels, ytHiddenWords: s.ytHiddenWords, ytLangFilter: s.ytLangFilter, ytLangStrict: s.ytLangStrict, ytLangs: s.ytLangs, ytHomeTopics: s.ytHomeTopics, ytRecommendedChannels: s.ytRecommendedChannels }));
+  fill(settingsForAge(s.childAge, { childName: s.childName, keywords: s.keywords, customBlocklist: s.customBlocklist, allowlist: s.allowlist, ytAllowedChannels: s.ytAllowedChannels, ytBlockedChannels: s.ytBlockedChannels, ytHomeVideosPerChannel: s.ytHomeVideosPerChannel, ytHiddenWords: s.ytHiddenWords, ytLangFilter: s.ytLangFilter, ytLangStrict: s.ytLangStrict, ytLangs: s.ytLangs, ytHomeTopics: s.ytHomeTopics }));
   $('saveMsg').textContent = 'Setelan umur diterapkan. Klik Simpan untuk memakai.';
 });
 

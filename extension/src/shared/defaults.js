@@ -145,14 +145,15 @@ export function defaultSettings() {
     keywords: [...DEFAULT_KEYWORDS],
     customBlocklist: [],
     allowlist: [...DEFAULT_ALLOWLIST],
-    ytChannels: [],
+    ytAllowedChannels: [],
+    ytBlockedChannels: [],
     ytHiddenWords: [],
     ytLangFilter: false,
     ytLangStrict: false,
     ytLangs: [...DEFAULT_LANGS],
     ytMinSeconds: 0,
     ytHomeTopics: [...DEFAULT_HOME_TOPICS],
-    ytRecommendedChannels: []
+    ytHomeVideosPerChannel: 0
   };
 }
 
@@ -178,11 +179,22 @@ export function normalizeSettings(input) {
   s.keywords = normalizeWords(s.keywords);
   s.ytHiddenWords = normalizeWords(s.ytHiddenWords);
   s.ytHomeTopics = uniq(toList(s.ytHomeTopics).map(t => t.replace(/\s+/g, ' ').trim()).filter(t => t.length >= 2 && t.length <= 60)).slice(0, 30);
-  s.ytRecommendedChannels = uniq(toList(s.ytRecommendedChannels).map(normalizeChannel).filter(Boolean)).slice(0, 100);
   s.ytLangs = uniq(toList(s.ytLangs).map(c => c.trim().toLowerCase().split(/[-_]/)[0]).filter(c => /^[a-z]{2,3}$/.test(c))).slice(0, 50);
   s.customBlocklist = uniq(toList(s.customBlocklist).map(normalizeDomain).filter(Boolean)).slice(0, 500);
   s.allowlist = uniq(toList(s.allowlist).map(normalizeDomain).filter(Boolean)).slice(0, 500);
-  s.ytChannels = uniq(toList(s.ytChannels).map(normalizeChannel).filter(Boolean)).slice(0, 500);
+  // Migrasi ≤ v0.8: satu daftar `ytChannels` (artinya tergantung mode) + `ytRecommendedChannels`.
+  const raw = input || {};
+  if (!('ytAllowedChannels' in raw) && !('ytBlockedChannels' in raw) && ('ytChannels' in raw || 'ytRecommendedChannels' in raw)) {
+    const old = toList(raw.ytChannels);
+    s.ytAllowedChannels = [...(s.ytChannelWhitelist ? old : []), ...toList(raw.ytRecommendedChannels)];
+    s.ytBlockedChannels = s.ytChannelWhitelist ? [] : old;
+  }
+  delete s.ytChannels;
+  delete s.ytRecommendedChannels;
+  const chans = v => uniq(toList(v).map(normalizeChannel).filter(Boolean)).slice(0, 500);
+  s.ytBlockedChannels = chans(s.ytBlockedChannels);
+  s.ytAllowedChannels = chans(s.ytAllowedChannels).filter(c => !s.ytBlockedChannels.includes(c));
+  s.ytHomeVideosPerChannel = [0, 4, 8, 12].includes(Number(s.ytHomeVideosPerChannel)) ? Number(s.ytHomeVideosPerChannel) : 0;
   return s;
 }
 

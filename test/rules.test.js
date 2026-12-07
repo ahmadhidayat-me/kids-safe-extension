@@ -116,14 +116,14 @@ test('waktu habis memblokir situs hiburan saja', () => {
 test('normalisasi pengaturan', () => {
   const s = normalizeSettings({
     customBlocklist: ['https://www.Contoh.com/a?b', 'bukan domain', 'contoh.com'],
-    ytChannels: ['@Upin', 'https://www.youtube.com/@Ipin.Official/videos', 'UCaaaaaaaaaaaaaaaaaaaaaa', 'x'],
+    ytBlockedChannels: ['@Upin', 'https://www.youtube.com/@Ipin.Official/videos', 'UCaaaaaaaaaaaaaaaaaaaaaa', 'x'],
     keywords: 'Judi\n  slot   gacor \nab',
     dailyLimitMinutes: '-5',
     youtubeRestrict: 'aneh',
     hideShorts: 'ya'
   });
   assert.deepEqual(s.customBlocklist, ['contoh.com']);
-  assert.deepEqual(s.ytChannels, ['@upin', '@ipin.official', 'UCaaaaaaaaaaaaaaaaaaaaaa']);
+  assert.deepEqual(s.ytBlockedChannels, ['@upin', '@ipin.official', 'UCaaaaaaaaaaaaaaaaaaaaaa']);
   assert.deepEqual(s.keywords, ['judi', 'slot gacor']);
   assert.equal(s.dailyLimitMinutes, 0);
   assert.equal(s.youtubeRestrict, 'strict');
@@ -180,14 +180,25 @@ test('klik iklan diblokir, iklan di halaman lain tidak disentuh', () => {
   assert.equal(settingsForAge(15).hideAds, true);
 });
 
-test('beranda pilihan: topik & channel dinormalisasi', () => {
-  const s = normalizeSettings({
-    ytHomeTopics: '🎵  Lagu anak\nx\n🎵 Lagu anak\nSains',
-    ytRecommendedChannels: 'https://www.youtube.com/@UpinIpin\n@upinipin\n'
-  });
+test('beranda pilihan: topik dinormalisasi, video per channel', () => {
+  const s = normalizeSettings({ ytHomeTopics: '🎵  Lagu anak\nx\n🎵 Lagu anak\nSains', ytHomeVideosPerChannel: '8' });
   assert.deepEqual(s.ytHomeTopics, ['🎵 Lagu anak', 'Sains']);
-  assert.equal(s.ytRecommendedChannels.length, 1);
+  assert.equal(s.ytHomeVideosPerChannel, 8);
+  assert.equal(normalizeSettings({ ytHomeVideosPerChannel: 7 }).ytHomeVideosPerChannel, 0);
   assert.ok(defaultSettings().ytHomeTopics.length > 0);
+});
+
+test('channel favorit & blokir: migrasi dari daftar lama', () => {
+  const white = normalizeSettings({ ytChannelWhitelist: true, ytChannels: ['@upin'], ytRecommendedChannels: ['@coco'] });
+  assert.deepEqual(white.ytAllowedChannels, ['@upin', '@coco']);
+  assert.deepEqual(white.ytBlockedChannels, []);
+  assert.ok(!('ytChannels' in white) && !('ytRecommendedChannels' in white));
+  const black = normalizeSettings({ ytChannelWhitelist: false, ytChannels: ['@jahat'], ytRecommendedChannels: ['@coco'] });
+  assert.deepEqual(black.ytAllowedChannels, ['@coco']);
+  assert.deepEqual(black.ytBlockedChannels, ['@jahat']);
+  // Channel di kedua daftar: blokir menang.
+  const both = normalizeSettings({ ytAllowedChannels: ['@aman', '@bahaya'], ytBlockedChannels: ['@bahaya'] });
+  assert.deepEqual(both.ytAllowedChannels, ['@aman']);
 });
 
 test('video pendek: batas durasi per umur & dinormalisasi', () => {

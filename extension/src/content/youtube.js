@@ -54,23 +54,23 @@
     return m[2] || decodeURIComponent(m[1]).toLowerCase();
   }
 
-  // Whitelist: hanya channel di daftar yang boleh. Blacklist: channel di daftar diblokir.
-  const inList = (key, s) => Boolean(key) && s.ytChannels.some(c => c.toLowerCase() === key.toLowerCase());
-  const channelAllowed = (key, s) => (s.ytChannelWhitelist ? inList(key, s) : !inList(key, s));
-  const blockReason = s => (s.ytChannelWhitelist ? 'channel' : 'chblocked');
+  // Daftar blokir selalu berlaku. Mode whitelist: hanya channel favorit yang boleh.
+  const inList = (key, list) => Boolean(key) && list.some(c => c.toLowerCase() === key.toLowerCase());
+  const channelAllowed = (key, s) => !inList(key, s.ytBlockedChannels) && (!s.ytChannelWhitelist || inList(key, s.ytAllowedChannels));
+  const blockReason = (key, s) => (inList(key, s.ytBlockedChannels) ? 'chblocked' : 'channel');
 
   let lastChecked = '';
   function enforceChannelList() {
     const s = ks.settings;
     if (!s) return;
     const whitelist = s.ytChannelWhitelist;
-    if (!whitelist && !s.ytChannels.length) return; // blacklist kosong: tidak ada yang diblokir
+    if (!whitelist && !s.ytBlockedChannels.length) return; // tidak ada yang diblokir
     const url = new URL(location.href);
 
     // Halaman channel.
     const pathKey = channelKeyFromHref(url.pathname);
     if (pathKey && /^\/(@|channel\/)/.test(url.pathname)) {
-      if (!channelAllowed(pathKey, s)) ks.blockTo(blockReason(s), pathKey);
+      if (!channelAllowed(pathKey, s)) ks.blockTo(blockReason(pathKey, s), pathKey);
       return;
     }
 
@@ -90,7 +90,7 @@
         lastChecked = vid + key;
         if (!channelAllowed(key, s)) {
           for (const v of $$('video')) v.pause();
-          ks.blockTo(blockReason(s), key);
+          ks.blockTo(blockReason(key, s), key);
           return;
         }
       }
@@ -343,17 +343,27 @@
       root.append(grid);
     }
 
-    // Channel yang aman ditampilkan: rekomendasi orang tua (+ daftar whitelist bila mode whitelist).
-    const chans = [...new Set([...(s.ytChannelWhitelist ? s.ytChannels : []), ...s.ytRecommendedChannels])]
-      .filter(c => channelAllowed(c, s));
-    if (chans.length) {
-      root.append(el('h3', 'ks-home-sub', 'Channel pilihan'));
+    // Rak video per channel favorit (diisi async oleh loadShelves).
+    const chans = homeChannels(s);
+    const per = videosPerChannel(s, chans.length);
+    for (const c of chans.slice(0, MAX_SHELVES)) {
+      const shelf = el('section', 'ks-shelf');
+      shelf.dataset.ch = c;
+      shelf.dataset.n = per;
+      const head = el('a', 'ks-shelf-head');
+      head.href = channelUrl(c);
+      head.append(el('span', 'ks-chan-ava', channelLabel(c)[0].toUpperCase()), el('span', 'ks-shelf-name', channelLabel(c)),
+        el('span', 'ks-shelf-all', 'Lihat semua →'));
+      shelf.append(head, el('div', 'ks-shelf-load', 'Memuat video…'));
+      root.append(shelf);
+    }
+    if (chans.length > MAX_SHELVES) {
+      root.append(el('h3', 'ks-home-sub', 'Channel favorit lainnya'));
       const grid = el('div', 'ks-home-channels');
-      for (const c of chans) {
+      for (const c of chans.slice(MAX_SHELVES)) {
         const a = el('a', 'ks-chan');
-        a.href = c.startsWith('@') ? '/' + c : '/channel/' + c;
-        const label = c.startsWith('@') ? c.slice(1) : c;
-        a.append(el('span', 'ks-chan-ava', label[0].toUpperCase()), el('span', 'ks-chan-name', label));
+        a.href = channelUrl(c);
+        a.append(el('span', 'ks-chan-ava', channelLabel(c)[0].toUpperCase()), el('span', 'ks-chan-name', channelLabel(c)));
         grid.append(a);
       }
       root.append(grid);
@@ -364,20 +374,127 @@
   }
 
   function homeSignature(s) {
-    return JSON.stringify([s.childName, s.ytHomeTopics, s.ytRecommendedChannels, s.ytChannels, s.ytChannelWhitelist,
+    return JSON.stringify([s.childName, s.ytHomeTopics, s.ytAllowedChannels, s.ytBlockedChannels, s.ytChannelWhitelist,
+      s.ytHomeVideosPerChannel, s.ytMinSeconds, s.ytHiddenWords,
       homeStatus && homeStatus.usedMinutes, homeStatus && homeStatus.limitMinutes]);
+  }
+
+  // ----- video channel favorit: diambil dari halaman /videos channel (ytInitialData) -----
+  const MAX_SHELVES = 10;
+  const channelUrl = c => (c.startsWith('@') ? '/' + c : '/channel/' + c);
+  const channelLabel = c => (c.startsWith('@') ? c.slice(1) : c);
+  const homeChannels = s => s.ytAllowedChannels.filter(c => channelAllowed(c, s));
+  // Otomatis: 1 channel = 12 video (3 baris), 2–3 channel = 8 (2 baris), 4+ channel = 4 (1 baris).
+  function videosPerChannel(s, n) {
+    if (s.ytHomeVideosPerChannel) return s.ytHomeVideosPerChannel;
+    return n <= 1 ? 12 : n <= 3 ? 8 : 4;
+  }
+
+  function collectVideos(node, out, seen) {
+    if (!node || typeof node !== 'object' || out.length >= 60) return;
+    if (Array.isArray(node)) { for (const x of node) collectVideos(x, out, seen); return; }
+    const vr = node.videoRenderer || node.gridVideoRenderer;
+    if (vr && vr.videoId && !seen.has(vr.videoId)) {
+      seen.add(vr.videoId);
+      out.push({
+        id: vr.videoId,
+        title: (vr.title && ((vr.title.runs && vr.title.runs.map(r => r.text).join('')) || vr.title.simpleText)) || '',
+        dur: (vr.lengthText && vr.lengthText.simpleText) || '',
+        when: (vr.publishedTimeText && vr.publishedTimeText.simpleText) || ''
+      });
+      return;
+    }
+    const lv = node.lockupViewModel;
+    if (lv && lv.contentId && /VIDEO/.test(lv.contentType || 'VIDEO') && !seen.has(lv.contentId)) {
+      seen.add(lv.contentId);
+      const json = JSON.stringify(lv);
+      const dur = (json.match(/"text":"((?:\d{1,2}:)?\d{1,2}:\d{2})"/) || [])[1] || '';
+      const meta = lv.metadata && lv.metadata.lockupMetadataViewModel;
+      out.push({ id: lv.contentId, title: (meta && meta.title && meta.title.content) || '', dur, when: '' });
+      return;
+    }
+    for (const k in node) collectVideos(node[k], out, seen);
+  }
+
+  const shelfCache = new Map();
+  async function channelVideos(c) {
+    const key = 'ks-ch:' + c;
+    if (shelfCache.has(c)) return shelfCache.get(c);
+    try {
+      const hit = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (hit && Date.now() - hit.t < 30 * 60000) { shelfCache.set(c, hit.data); return hit.data; }
+    } catch { /* abaikan */ }
+    const res = await fetch(channelUrl(c) + '/videos', { credentials: 'include' });
+    if (res.status === 404) return { name: '', videos: [], missing: true };
+    const html = await res.text();
+    const m = html.match(/ytInitialData\s*=\s*(\{.+?\});\s*<\/script>/s);
+    const data = { name: '', videos: [] };
+    if (m) {
+      const d = JSON.parse(m[1]);
+      const meta = d.metadata && d.metadata.channelMetadataRenderer;
+      data.name = (meta && meta.title) || '';
+      collectVideos(d.contents, data.videos, new Set());
+    }
+    shelfCache.set(c, data);
+    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), data })); } catch { /* penuh */ }
+    return data;
+  }
+
+  function videoOk(v, s) {
+    if (!v.dur) return false; // live / tayang perdana
+    const sec = parseDur(v.dur);
+    if (s.ytMinSeconds && !(sec >= s.ytMinSeconds)) return false;
+    if (findWord(v.title, hiddenWords(s))) return false;
+    return true;
+  }
+
+  async function loadShelves(root, s) {
+    for (const shelf of root.querySelectorAll('.ks-shelf')) {
+      const c = shelf.dataset.ch;
+      const box = shelf.querySelector('.ks-shelf-load');
+      let data;
+      try { data = await channelVideos(c); } catch { data = null; }
+      if (!root.isConnected) return;
+      if (data && data.name) shelf.querySelector('.ks-shelf-name').textContent = data.name;
+      const vids = data ? data.videos.filter(v => videoOk(v, s)).slice(0, Number(shelf.dataset.n)) : [];
+      if (!vids.length) {
+        box.textContent = !data ? 'Video channel ini gagal dimuat.'
+          : data.missing ? `Channel ${c} tidak ditemukan. Periksa @handle-nya di pengaturan.`
+            : !data.videos.length ? 'Channel ini tidak punya video biasa (mungkin hanya Shorts atau live).'
+              : 'Semua video terbaru channel ini tersaring (terlalu pendek atau memuat kata tersembunyi).';
+        continue;
+      }
+      const grid = el('div', 'ks-shelf-grid');
+      for (const v of vids) {
+        const a = el('a', 'ks-vid');
+        a.href = '/watch?v=' + encodeURIComponent(v.id);
+        const th = el('span', 'ks-vid-thumb');
+        const img = el('img');
+        img.loading = 'lazy';
+        img.alt = '';
+        img.src = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg`;
+        th.append(img, el('span', 'ks-vid-dur', v.dur));
+        a.append(th, el('span', 'ks-vid-title', v.title));
+        if (v.when) a.append(el('span', 'ks-vid-when', v.when));
+        grid.append(a);
+      }
+      box.replaceWith(grid);
+    }
   }
 
   async function customHome() {
     const s = ks.settings;
     const browse = document.querySelector('ytd-browse[page-subtype="home"]');
     const existing = document.getElementById('ks-home');
-    const active = s && (s.hideHomeFeed || s.ytChannelWhitelist) && location.pathname === '/' && browse;
+    // Panel tampil bila beranda disembunyikan, mode whitelist, atau ada channel favorit.
+    const active = s && (s.hideHomeFeed || s.ytChannelWhitelist || homeChannels(s).length) && location.pathname === '/' && browse;
     if (!active) { if (existing) existing.remove(); return; }
     const st = await refreshHomeStatus();
     if (existing && existing.parentElement === browse && existing.dataset.sig === homeSignature(s)) return;
     if (existing) existing.remove();
-    browse.prepend(renderHome(s, st));
+    const root = renderHome(s, st);
+    browse.prepend(root);
+    loadShelves(root, s);
   }
 
   // ---------- loop ----------
