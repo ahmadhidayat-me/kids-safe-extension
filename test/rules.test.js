@@ -160,3 +160,12 @@ test('kata tersembunyi YouTube dinormalisasi', () => {
   assert.deepEqual(s.ytHiddenWords, ['anomali', 'anomaly']);
   assert.deepEqual(defaultSettings().ytHiddenWords, []);
 });
+
+test('filter bahasa dinormalisasi', () => {
+  assert.deepEqual(defaultSettings().ytLangs, ['id', 'en']);
+  assert.equal(defaultSettings().ytLangFilter, false);
+  const s = normalizeSettings({ ytLangs: ['ID', 'zh-Hant', 'en', 'x', 'english', 'en'], ytLangFilter: 1 });
+  assert.deepEqual(s.ytLangs, ['id', 'zh', 'en']);
+  assert.equal(s.ytLangFilter, true);
+  assert.deepEqual(normalizeSettings({ ytLangs: [] }).ytLangs, []);
+});

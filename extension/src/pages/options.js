@@ -1,4 +1,4 @@
-import { profileForAge, settingsForAge } from '../shared/defaults.js';
+import { profileForAge, settingsForAge, LANGUAGES } from '../shared/defaults.js';
 
 const $ = id => document.getElementById(id);
 const send = msg => chrome.runtime.sendMessage(msg);
@@ -50,6 +50,15 @@ const TABS = [
         ]
       },
       {
+        title: 'Bahasa video',
+        id: 'langCard',
+        items: [
+          ['ytLangFilter', 'Hanya tampilkan video dalam bahasa terpilih', 'Bahasa ditebak dari judul (dan awal deskripsi di halaman tonton) oleh pendeteksi bahasa bawaan Chrome.'],
+          ['ytLangs', 'Bahasa yang boleh tampil', 'Memilih Indonesia otomatis ikut menerima Melayu, Jawa, dan Sunda, karena judul Indonesia sering terdeteksi sebagai bahasa itu.', 'langs'],
+          ['ytLangStrict', 'Ketat: sembunyikan juga video yang bahasanya tidak jelas', 'Hati-hati: judul pendek, nama, dan banyak judul Indonesia tidak bisa ditebak dengan yakin, sehingga opsi ini ikut menyembunyikan banyak video yang sebenarnya boleh. Tanpa opsi ini, video seperti itu tetap tampil.']
+        ]
+      },
+      {
         title: 'Tampilan',
         items: [
           ['youtubeRestrict', 'Mode Terbatas YouTube', '', 'select', [['strict', 'Ketat'], ['moderate', 'Sedang'], ['off', 'Mati']]],
@@ -98,6 +107,20 @@ function renderItem([key, title, desc, kind = 'bool', options]) {
     const sel = wrap.querySelector('select');
     sel.setAttribute('aria-label', title);
     for (const [v, label] of options) sel.add(new Option(label, v));
+  } else if (kind === 'langs') {
+    // Kotak centang per bahasa; disimpan sebagai daftar kode di settings[key].
+    wrap.className = 'field';
+    wrap.innerHTML = `<div class="t" style="font-weight:600;margin:10px 0 6px"></div>
+      <div class="langs" role="group"></div><div class="d small muted" style="margin-top:6px"></div>`;
+    const grid = wrap.querySelector('.langs');
+    grid.setAttribute('aria-label', title);
+    for (const [code, name] of LANGUAGES) {
+      const l = document.createElement('label');
+      l.className = 'lang';
+      l.innerHTML = `<input type="checkbox" data-lang-of="${key}" value="${code}"><span></span>`;
+      l.querySelector('span').textContent = name;
+      grid.appendChild(l);
+    }
   } else {
     wrap.className = 'field';
     wrap.innerHTML = `<div class="t" style="font-weight:600;margin:4px 0 6px"></div><textarea data-key="${key}" data-list="1"></textarea><div class="d small muted"></div>`;
@@ -199,6 +222,32 @@ function updateChannelMode() {
 chToggle.addEventListener('change', updateChannelMode);
 chList.addEventListener('input', updateChannelMode);
 
+// ---------- bahasa video: ringkasan status ----------
+const langToggle = document.querySelector('[data-key="ytLangFilter"]');
+const langStrict = document.querySelector('[data-key="ytLangStrict"]');
+const langInfo = document.createElement('div');
+langInfo.setAttribute('aria-live', 'polite');
+document.querySelector('#langCard .langs').closest('.field').before(langInfo);
+
+function updateLangInfo() {
+  const names = [...document.querySelectorAll('[data-lang-of]:checked')].map(cb => cb.nextElementSibling.textContent);
+  if (!langToggle.checked) {
+    langInfo.className = 'msg';
+    langInfo.style.background = '#eef1f3';
+    langInfo.textContent = 'Filter bahasa mati: video semua bahasa tampil.';
+  } else if (!names.length) {
+    langInfo.className = 'msg err';
+    langInfo.style.background = '';
+    langInfo.textContent = '⚠️ Belum ada bahasa yang dicentang: semua video akan disembunyikan.';
+  } else {
+    langInfo.className = 'msg ok';
+    langInfo.style.background = '';
+    langInfo.textContent = `🌐 Hanya video berbahasa ${names.join(', ')} yang tampil.` +
+      (langStrict.checked ? ' Video yang bahasanya tidak jelas ikut disembunyikan.' : ' Video yang bahasanya tidak jelas tetap tampil.');
+  }
+}
+document.getElementById('langCard').addEventListener('change', updateLangInfo);
+
 SECURITY.forEach(i => $('securityToggles').appendChild(renderItem(i)));
 
 // ---------- isi & baca form ----------
@@ -212,8 +261,12 @@ function fill(s) {
     else if (el.dataset.list) el.value = (v || []).join('\n');
     else el.value = v ?? '';
   }
+  for (const cb of document.querySelectorAll('[data-lang-of]')) {
+    cb.checked = (s[cb.dataset.langOf] || []).includes(cb.value);
+  }
   updateProfileLabel();
   updateChannelMode();
+  updateLangInfo();
 }
 
 function read() {
@@ -224,6 +277,9 @@ function read() {
     else if (el.dataset.list) s[k] = el.value.split('\n').map(x => x.trim()).filter(Boolean);
     else if (el.type === 'number') s[k] = Number(el.value);
     else s[k] = el.value;
+  }
+  for (const key of new Set([...document.querySelectorAll('[data-lang-of]')].map(cb => cb.dataset.langOf))) {
+    s[key] = [...document.querySelectorAll(`[data-lang-of="${key}"]:checked`)].map(cb => cb.value);
   }
   s.profile = profileForAge(s.childAge).id;
   return s;
@@ -237,7 +293,7 @@ document.querySelector('[data-key="childAge"]').addEventListener('input', update
 
 $('applyAge').addEventListener('click', () => {
   const s = read();
-  fill(settingsForAge(s.childAge, { childName: s.childName, keywords: s.keywords, customBlocklist: s.customBlocklist, allowlist: s.allowlist, ytChannels: s.ytChannels, ytHiddenWords: s.ytHiddenWords }));
+  fill(settingsForAge(s.childAge, { childName: s.childName, keywords: s.keywords, customBlocklist: s.customBlocklist, allowlist: s.allowlist, ytChannels: s.ytChannels, ytHiddenWords: s.ytHiddenWords, ytLangFilter: s.ytLangFilter, ytLangStrict: s.ytLangStrict, ytLangs: s.ytLangs }));
   $('saveMsg').textContent = 'Setelan umur diterapkan. Klik Simpan untuk memakai.';
 });
 
@@ -276,7 +332,7 @@ $('lockBtn').addEventListener('click', async () => { await send({ type: 'lockAdm
 // Penanda perubahan belum disimpan.
 const markDirty = () => { $('saveMsg').innerHTML = '<span class="dirty">● Ada perubahan yang belum disimpan</span>'; };
 $('panels').addEventListener('input', e => { if (e.target.dataset.key) markDirty(); });
-$('panels').addEventListener('change', e => { if (e.target.dataset.key) markDirty(); });
+$('panels').addEventListener('change', e => { if (e.target.dataset.key || e.target.dataset.langOf) markDirty(); });
 
 $('settingsForm').addEventListener('submit', async e => {
   e.preventDefault();

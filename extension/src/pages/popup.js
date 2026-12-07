@@ -32,6 +32,7 @@ if (!st.hasPassword) {
     [s.whitelistMode, 'Hanya situs pilihan orang tua'],
     [s.ytChannelWhitelist, 'Hanya channel YouTube pilihan'],
     [!s.ytChannelWhitelist && s.ytChannels.length, `${s.ytChannels.length} channel YouTube diblokir`],
+    [s.ytLangFilter, `Bahasa YouTube: ${s.ytLangs.join(', ') || '(belum dipilih)'}`],
     [s.ytHiddenWords.length, `${s.ytHiddenWords.length} kata disembunyikan di YouTube`]
   ];
   for (const [on, text] of items) {

@@ -21,6 +21,10 @@
     .panel > h1 { font-size: 22px; margin-bottom: 4px; }
     .panel > .lead { color: var(--muted); margin-bottom: 16px; }
     .dirty { color: #7a5600; font-weight: 600; }
+    .langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+    .lang { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 14px; }
+    .lang:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+    .lang input { accent-color: var(--brand); width: 16px; height: 16px; }
     @media (max-width: 760px) {
       .layout { grid-template-columns: 1fr; }
       .tabs { position: static; flex-direction: row; overflow-x: auto; padding-bottom: 4px; }

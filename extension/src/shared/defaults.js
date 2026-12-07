@@ -38,6 +38,18 @@ export const DEFAULT_KEYWORDS = [
   'sbobet', 'poker online'
 ];
 
+/**
+ * Bahasa untuk filter bahasa video YouTube (kode ISO 639-1 dari pendeteksi bahasa Chrome).
+ * Memilih Indonesia otomatis menerima Melayu/Jawa/Sunda (lihat LANG_FAMILY di youtube.js).
+ */
+export const LANGUAGES = [
+  ['id', 'Indonesia'], ['ms', 'Melayu'], ['en', 'Inggris'], ['jv', 'Jawa'], ['su', 'Sunda'],
+  ['ar', 'Arab'], ['ja', 'Jepang'], ['ko', 'Korea'], ['zh', 'Mandarin'], ['hi', 'Hindi'],
+  ['es', 'Spanyol'], ['pt', 'Portugis'], ['fr', 'Prancis'], ['de', 'Jerman'], ['ru', 'Rusia'],
+  ['th', 'Thai'], ['vi', 'Vietnam'], ['tl', 'Tagalog'], ['tr', 'Turki']
+];
+export const DEFAULT_LANGS = ['id', 'en'];
+
 /** Situs yang tetap bisa dibuka di "mode daftar putih" (profil balita). */
 export const DEFAULT_ALLOWLIST = [
   'youtubekids.com', 'youtube.com', 'pbskids.org', 'khanacademy.org',
@@ -124,7 +136,10 @@ export function defaultSettings() {
     customBlocklist: [],
     allowlist: [...DEFAULT_ALLOWLIST],
     ytChannels: [],
-    ytHiddenWords: []
+    ytHiddenWords: [],
+    ytLangFilter: false,
+    ytLangStrict: false,
+    ytLangs: [...DEFAULT_LANGS]
   };
 }
 
@@ -132,7 +147,7 @@ const BOOL_KEYS = [
   'safeSearch', 'hideShorts', 'hideSocialReels', 'hideVoiceSearch', 'blockMicrophone',
   'blockAdult', 'blockSocial', 'keywordFilter', 'hideComments', 'disableAutoplay',
   'hideRecommendations', 'hideHomeFeed', 'whitelistMode', 'ytChannelWhitelist',
-  'lockExtensionsPage'
+  'lockExtensionsPage', 'ytLangFilter', 'ytLangStrict'
 ];
 
 /** Bersihkan & validasi pengaturan dari halaman opsi sebelum disimpan. */
@@ -148,6 +163,7 @@ export function normalizeSettings(input) {
   s.dailyLimitMinutes = Math.max(0, Math.min(24 * 60, Math.floor(Number(s.dailyLimitMinutes) || 0)));
   s.keywords = normalizeWords(s.keywords);
   s.ytHiddenWords = normalizeWords(s.ytHiddenWords);
+  s.ytLangs = uniq(toList(s.ytLangs).map(c => c.trim().toLowerCase().split(/[-_]/)[0]).filter(c => /^[a-z]{2,3}$/.test(c))).slice(0, 50);
   s.customBlocklist = uniq(toList(s.customBlocklist).map(normalizeDomain).filter(Boolean)).slice(0, 500);
   s.allowlist = uniq(toList(s.allowlist).map(normalizeDomain).filter(Boolean)).slice(0, 500);
   s.ytChannels = uniq(toList(s.ytChannels).map(normalizeChannel).filter(Boolean)).slice(0, 500);

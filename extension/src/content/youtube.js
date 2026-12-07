@@ -1,10 +1,19 @@
-// Khusus YouTube: matikan autoplay, saring Shorts yang lolos CSS, dan daftar putih channel.
+// Khusus YouTube: autoplay, Shorts yang lolos CSS, daftar channel, kata tersembunyi, dan filter bahasa.
 (() => {
   const ks = window.__ks;
   if (!ks || window.__ksYoutube) return;
   window.__ksYoutube = true;
 
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+
+  // Tiap filter punya penanda sendiri; item tampil hanya jika tidak ada filter yang menyembunyikannya.
+  const HIDE_FLAGS = ['ksHidden', 'ksChanHidden', 'ksWordHidden', 'ksLangHidden'];
+  function setHidden(item, flag, on) {
+    if (on) item.dataset[flag] = '1';
+    else delete item.dataset[flag];
+    if (HIDE_FLAGS.some(f => item.dataset[f])) item.style.setProperty('display', 'none', 'important');
+    else item.style.removeProperty('display');
+  }
 
   // ---------- autoplay ----------
   function disableAutoplay() {
@@ -95,13 +104,7 @@
       const href = link.getAttribute('href');
       if (item.dataset.ksChan === href) continue;
       item.dataset.ksChan = href;
-      if (!channelAllowed(channelKeyFromHref(href), s)) {
-        item.dataset.ksChanHidden = '1';
-        item.style.setProperty('display', 'none', 'important');
-      } else if (item.dataset.ksChanHidden) {
-        delete item.dataset.ksChanHidden;
-        item.style.removeProperty('display');
-      }
+      setHidden(item, 'ksChanHidden', !channelAllowed(channelKeyFromHref(href), s));
     }
   }
 
@@ -156,8 +159,94 @@
       const key = `${link ? link.getAttribute('href') : ''}|${item.textContent.length}`;
       if (item.dataset.ksWord === key) continue;
       item.dataset.ksWord = key;
-      if (findWord(itemText(item), words)) item.style.setProperty('display', 'none', 'important');
-      else if (!item.dataset.ksHidden && !item.dataset.ksChanHidden) item.style.removeProperty('display');
+      setHidden(item, 'ksWordHidden', Boolean(findWord(itemText(item), words)));
+    }
+  }
+
+  // ---------- filter bahasa: hanya video berbahasa terpilih (dideteksi dari judul) ----------
+  const langCache = new Map(); // teks → kode bahasa ('' = tidak yakin)
+
+  async function detectLang(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+    if (t.length < 4) return '';
+    if (langCache.has(t)) return langCache.get(t);
+    // Hasil: kode bahasa teratas, semua kandidat (≥15%), dan apakah tebakannya cukup yakin.
+    const res = { code: '', langs: [], confident: false };
+    try {
+      const r = await chrome.i18n.detectLanguage(t);
+      const langs = ((r && r.languages) || []).filter(l => l.language !== 'und');
+      res.langs = langs.filter(l => l.percentage >= 15).map(l => l.language.toLowerCase().split('-')[0]);
+      res.code = res.langs[0] || '';
+      // Teks pendek sering salah tebak (judul Indonesia terbaca Sunda/Basque/Hausa), jadi butuh teks
+      // cukup panjang dan persentase tinggi sebelum video disembunyikan.
+      res.confident = Boolean(r && r.isReliable && langs[0] && langs[0].percentage >= 70 && t.length >= 25);
+    } catch { /* biarkan tidak yakin */ }
+    if (langCache.size > 3000) langCache.clear();
+    langCache.set(t, res);
+    return res;
+  }
+
+  // Bahasa yang sering tertukar oleh pendeteksi: memilih Indonesia ikut menerima Melayu, Jawa, Sunda.
+  const LANG_FAMILY = { id: ['ms', 'jv', 'su'], ms: ['id'], zh: ['ja'], ja: ['zh'] };
+  function allowedSet(s) {
+    const set = new Set(s.ytLangs);
+    for (const c of s.ytLangs) (LANG_FAMILY[c] || []).forEach(x => set.add(x));
+    return set;
+  }
+
+  // Bahasa utama yang ditebak dengan baik (sama dengan pilihan di pengaturan). Tebakan di luar daftar
+  // ini (mis. Basque, Samoa, Hausa untuk judul Indonesia) hampir selalu salah, jadi dianggap tidak jelas.
+  const KNOWN_LANGS = new Set(['id', 'ms', 'en', 'jv', 'su', 'ar', 'ja', 'ko', 'zh', 'hi', 'es', 'pt', 'fr', 'de', 'ru', 'th', 'vi', 'tl', 'tr']);
+
+  // true = tampilkan.
+  function langAllowed(res, s) {
+    const allowed = allowedSet(s);
+    if (res.langs.some(c => allowed.has(c))) return true;
+    if (!res.confident || !KNOWN_LANGS.has(res.code)) return !s.ytLangStrict;
+    return false;
+  }
+
+  function itemTitle(item) {
+    const el = item.querySelector('#video-title, h3, a[title]');
+    const title = (el && (el.getAttribute('title') || el.textContent)) || '';
+    const snip = item.querySelector('#description-text, .metadata-snippet-text, yt-formatted-string.metadata-snippet-text');
+    return title.trim() + (snip ? '. ' + snip.textContent.trim().slice(0, 200) : '');
+  }
+
+  let lastLangChecked = '';
+  function filterLanguage() {
+    const s = ks.settings;
+    if (!s || !s.ytLangFilter) return;
+
+    // Halaman tonton: judul + awal deskripsi.
+    if (location.pathname === '/watch') {
+      const vid = new URL(location.href).searchParams.get('v');
+      const flexy = document.querySelector('ytd-watch-flexy');
+      const h1 = document.querySelector('ytd-watch-metadata h1, ytm-slim-video-metadata-section-renderer h2');
+      const title = h1 && h1.textContent.trim();
+      if (title && (!flexy || flexy.getAttribute('video-id') === vid) && lastLangChecked !== vid + title) {
+        lastLangChecked = vid + title;
+        const desc = document.querySelector('#description-inline-expander, ytd-text-inline-expander');
+        detectLang(`${title}. ${desc ? desc.textContent.slice(0, 300) : ''}`).then(res => {
+          if (location.href.includes(vid) && !langAllowed(res, s)) {
+            for (const v of $$('video')) v.pause();
+            ks.blockTo('ytlang', res.code || 'und');
+          }
+        });
+      }
+    }
+
+    // Daftar video.
+    for (const item of $$(ITEM_SEL)) {
+      const title = itemTitle(item);
+      if (!title) continue;
+      if (item.dataset.ksLang === title) continue;
+      item.dataset.ksLang = title;
+      detectLang(title).then(res => {
+        if (item.dataset.ksLang !== title) return; // elemen sudah dipakai ulang untuk video lain
+        item.dataset.ksLangCode = `${res.langs.join('+') || 'und'}${res.confident ? '' : '?'}`;
+        setHidden(item, 'ksLangHidden', !langAllowed(res, s));
+      });
     }
   }
 
@@ -170,6 +259,7 @@
       hideShortsByText();
       enforceChannelList();
       filterHiddenWords();
+      filterLanguage();
     } catch (e) {
       console.debug('[Ruang Aman] youtube', e);
     }
@@ -182,14 +272,18 @@
 
   ks.onSettings(() => {
     // Pengaturan berubah: periksa ulang semua item.
-    for (const el of $$('[data-ks-chan], [data-ks-hidden], [data-ks-word]')) {
+    for (const el of $$('[data-ks-chan], [data-ks-hidden], [data-ks-word], [data-ks-lang]')) {
+      delete el.dataset.ksLang;
+      delete el.dataset.ksLangHidden;
       delete el.dataset.ksChan;
       delete el.dataset.ksChanHidden;
       delete el.dataset.ksHidden;
       delete el.dataset.ksWord;
+      delete el.dataset.ksWordHidden;
       el.style.removeProperty('display');
     }
     lastChecked = '';
+    lastLangChecked = '';
     schedule();
   });
   document.addEventListener('yt-navigate-finish', schedule);

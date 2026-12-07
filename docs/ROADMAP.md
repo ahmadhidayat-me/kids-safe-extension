@@ -8,6 +8,7 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [x] v0.2.0 blokir berdasarkan judul halaman (title bar)
 - [x] v0.3.0 YouTube: kata tersembunyi (sembunyikan video + blokir tonton), kata kunci juga sembunyikan video; opsi bertab
 - [x] v0.4.0 daftar channel YouTube: mode whitelist / blacklist (default blacklist)
+- [x] v0.5.0 filter bahasa video YouTube (chrome.i18n.detectLanguage; id ⊃ ms/jv/su; mode ketat opsional)
 - [x] graphify: graf di `graphify-out/` (lokal, di-.gitignore) + git hook rebuild otomatis + `graphify claude install`
 
 ## Belum
@@ -15,7 +16,8 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [ ] Jadwal jam (mis. jam tidur/sekolah)
 - [ ] Kata kunci: opsi batas kata (hindari "judi" ⊂ "judicial")
 - [ ] Log aktivitas lokal untuk orang tua
-- [ ] Filter bahasa video (chrome.i18n.detectLanguage pada judul) & kategori/isFamilySafe
+- [ ] Filter kategori video & isFamilySafe (butuh baca ytInitialPlayerResponse di MAIN world)
+- [ ] Akurasi bahasa: judul Indonesia pendek sering 'tidak jelas' → mode ketat kurang berguna
 
 ## Ditunda
 - [~] Publikasi Chrome Web Store — akun belum dibuat

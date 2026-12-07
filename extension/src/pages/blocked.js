@@ -17,13 +17,14 @@ const REASONS = {
   time: ['⏰', 'Waktu hiburan hari ini habis', 'Saatnya istirahat mata, bermain di luar, atau membaca buku. Sampai besok!'],
   channel: ['📺', 'Channel ini belum diizinkan', 'Minta orang tuamu menambahkan channel ini ke daftar.'],
   chblocked: ['⛔', 'Channel ini diblokir', 'Orang tuamu memblokir channel ini. Cari video dari channel lain, ya!'],
+  ytlang: ['🌐', 'Bahasa video ini belum diizinkan', 'Orang tuamu memilih bahasa video yang boleh ditonton. Coba cari video dalam bahasa lain, ya!'],
   ythidden: ['🙅', 'Video ini disembunyikan', 'Judul video ini memuat kata yang dipilih orang tua untuk tidak ditampilkan.'],
   ext: ['🔒', 'Khusus orang tua', 'Halaman pengaturan ekstensi dikunci.']
 };
 
 const parts = location.hash.slice(1).split('|');
 const reason = REASONS[parts[0]] ? parts[0] : 'site';
-const extra = (reason === 'channel' || reason === 'chblocked' || reason === 'ythidden') && parts.length > 2 ? decodeURIComponentSafe(parts.pop()) : '';
+const extra = (reason === 'channel' || reason === 'chblocked' || reason === 'ythidden' || reason === 'ytlang') && parts.length > 2 ? decodeURIComponentSafe(parts.pop()) : '';
 const target = parts.slice(1).join('|');
 
 function decodeURIComponentSafe(s) {
@@ -45,9 +46,9 @@ if (reason === 'time') {
 } else if (reason === 'channel') {
   $('durationField').hidden = true;
   action.textContent = 'Izinkan channel ini selamanya';
-} else if (reason === 'ythidden' || reason === 'chblocked') {
+} else if (reason === 'ythidden' || reason === 'chblocked' || reason === 'ytlang') {
   $('durationField').hidden = true;
-  action.textContent = reason === 'chblocked' ? 'Buka pengaturan daftar channel' : 'Buka pengaturan kata tersembunyi';
+  action.textContent = { chblocked: 'Buka pengaturan daftar channel', ythidden: 'Buka pengaturan kata tersembunyi', ytlang: 'Buka pengaturan bahasa video' }[reason];
 } else if (reason === 'ext') {
   $('durationField').hidden = true;
   action.textContent = 'Buka halaman ekstensi';
@@ -72,7 +73,7 @@ $('parentForm').addEventListener('submit', async e => {
   let r;
   if (reason === 'time') r = await chrome.runtime.sendMessage({ type: 'addTime', password, minutes });
   else if (reason === 'channel') r = await chrome.runtime.sendMessage({ type: 'allowChannel', password, channel: extra });
-  else if (reason === 'ext' || reason === 'ythidden' || reason === 'chblocked') r = await chrome.runtime.sendMessage({ type: 'unlockAdmin', password });
+  else if (reason === 'ext' || reason === 'ythidden' || reason === 'chblocked' || reason === 'ytlang') r = await chrome.runtime.sendMessage({ type: 'unlockAdmin', password });
   else r = await chrome.runtime.sendMessage({ type: 'tempAllow', password, url: target, minutes });
   $('pw').value = '';
   if (!r || !r.ok) {
@@ -80,5 +81,5 @@ $('parentForm').addEventListener('submit', async e => {
     $('err').hidden = false;
     return;
   }
-  goTo(reason === 'ythidden' || reason === 'chblocked' ? chrome.runtime.getURL('src/pages/options.html#youtube') : target);
+  goTo(reason === 'ythidden' || reason === 'chblocked' || reason === 'ytlang' ? chrome.runtime.getURL('src/pages/options.html#youtube') : target);
 });
