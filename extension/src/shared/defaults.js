@@ -50,6 +50,12 @@ export const LANGUAGES = [
 ];
 export const DEFAULT_LANGS = ['id', 'en'];
 
+/** Tombol topik di beranda pilihan YouTube. Kata pencarian = teks tanpa emoji di depan. */
+export const DEFAULT_HOME_TOPICS = [
+  '🎵 Lagu anak', '🔬 Sains untuk anak', '📚 Belajar membaca', '🧮 Belajar berhitung',
+  '🎨 Belajar menggambar', '📖 Dongeng anak'
+];
+
 /** Domain lompatan klik iklan Google (YouTube & Google Search). Halaman utamanya diblokir jika hideAds aktif. */
 export const AD_CLICK_DOMAINS = ['googleadservices.com', 'doubleclick.net', 'googlesyndication.com'];
 
@@ -143,7 +149,9 @@ export function defaultSettings() {
     ytHiddenWords: [],
     ytLangFilter: false,
     ytLangStrict: false,
-    ytLangs: [...DEFAULT_LANGS]
+    ytLangs: [...DEFAULT_LANGS],
+    ytHomeTopics: [...DEFAULT_HOME_TOPICS],
+    ytRecommendedChannels: []
   };
 }
 
@@ -167,6 +175,8 @@ export function normalizeSettings(input) {
   s.dailyLimitMinutes = Math.max(0, Math.min(24 * 60, Math.floor(Number(s.dailyLimitMinutes) || 0)));
   s.keywords = normalizeWords(s.keywords);
   s.ytHiddenWords = normalizeWords(s.ytHiddenWords);
+  s.ytHomeTopics = uniq(toList(s.ytHomeTopics).map(t => t.replace(/\s+/g, ' ').trim()).filter(t => t.length >= 2 && t.length <= 60)).slice(0, 30);
+  s.ytRecommendedChannels = uniq(toList(s.ytRecommendedChannels).map(normalizeChannel).filter(Boolean)).slice(0, 100);
   s.ytLangs = uniq(toList(s.ytLangs).map(c => c.trim().toLowerCase().split(/[-_]/)[0]).filter(c => /^[a-z]{2,3}$/.test(c))).slice(0, 50);
   s.customBlocklist = uniq(toList(s.customBlocklist).map(normalizeDomain).filter(Boolean)).slice(0, 500);
   s.allowlist = uniq(toList(s.allowlist).map(normalizeDomain).filter(Boolean)).slice(0, 500);

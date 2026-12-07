@@ -250,6 +250,91 @@
     }
   }
 
+  // ---------- beranda pilihan: ganti feed beranda dengan topik & channel pilihan orang tua ----------
+  const topicQuery = t => t.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+
+  let homeStatus = null;
+  let homeStatusAt = 0;
+  async function refreshHomeStatus() {
+    if (Date.now() - homeStatusAt < 30000) return homeStatus;
+    homeStatusAt = Date.now();
+    homeStatus = await ks.send({ type: 'getStatus' });
+    return homeStatus;
+  }
+
+  function renderHome(s, st) {
+    const root = el('div');
+    root.id = 'ks-home';
+    root.dataset.sig = homeSignature(s);
+
+    const name = s.childName ? `Halo, ${s.childName}! ` : 'Halo! ';
+    root.append(el('h2', 'ks-home-title', `${name}Mau nonton apa hari ini?`));
+
+    if (st && st.limitMinutes) {
+      const left = Math.max(0, st.limitMinutes - st.usedMinutes);
+      const time = el('div', 'ks-home-time');
+      const bar = el('div', 'ks-home-bar' + (left <= 5 ? ' low' : ''));
+      const fillEl = el('i');
+      fillEl.style.width = Math.min(100, (st.usedMinutes / st.limitMinutes) * 100) + '%';
+      bar.append(fillEl);
+      time.append(el('span', null, `⏰ Sisa waktu hari ini: ${left} menit`), bar);
+      root.append(time);
+    }
+
+    if (s.ytHomeTopics.length) {
+      root.append(el('h3', 'ks-home-sub', 'Pilih topik'));
+      const grid = el('div', 'ks-home-topics');
+      for (const t of s.ytHomeTopics) {
+        const a = el('a', 'ks-topic', t);
+        a.href = '/results?search_query=' + encodeURIComponent(topicQuery(t) || t);
+        grid.append(a);
+      }
+      root.append(grid);
+    }
+
+    // Channel yang aman ditampilkan: rekomendasi orang tua (+ daftar whitelist bila mode whitelist).
+    const chans = [...new Set([...(s.ytChannelWhitelist ? s.ytChannels : []), ...s.ytRecommendedChannels])]
+      .filter(c => channelAllowed(c, s));
+    if (chans.length) {
+      root.append(el('h3', 'ks-home-sub', 'Channel pilihan'));
+      const grid = el('div', 'ks-home-channels');
+      for (const c of chans) {
+        const a = el('a', 'ks-chan');
+        a.href = c.startsWith('@') ? '/' + c : '/channel/' + c;
+        const label = c.startsWith('@') ? c.slice(1) : c;
+        a.append(el('span', 'ks-chan-ava', label[0].toUpperCase()), el('span', 'ks-chan-name', label));
+        grid.append(a);
+      }
+      root.append(grid);
+    }
+
+    root.append(el('p', 'ks-home-foot', 'Atau ketik di kotak pencarian di atas.'));
+    return root;
+  }
+
+  function homeSignature(s) {
+    return JSON.stringify([s.childName, s.ytHomeTopics, s.ytRecommendedChannels, s.ytChannels, s.ytChannelWhitelist,
+      homeStatus && homeStatus.usedMinutes, homeStatus && homeStatus.limitMinutes]);
+  }
+
+  async function customHome() {
+    const s = ks.settings;
+    const browse = document.querySelector('ytd-browse[page-subtype="home"]');
+    const existing = document.getElementById('ks-home');
+    const active = s && (s.hideHomeFeed || s.ytChannelWhitelist) && location.pathname === '/' && browse;
+    if (!active) { if (existing) existing.remove(); return; }
+    const st = await refreshHomeStatus();
+    if (existing && existing.parentElement === browse && existing.dataset.sig === homeSignature(s)) return;
+    if (existing) existing.remove();
+    browse.prepend(renderHome(s, st));
+  }
+
   // ---------- loop ----------
   let scheduled = false;
   function run() {
@@ -260,6 +345,7 @@
       enforceChannelList();
       filterHiddenWords();
       filterLanguage();
+      customHome();
     } catch (e) {
       console.debug('[Ruang Aman] youtube', e);
     }

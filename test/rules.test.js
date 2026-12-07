@@ -179,3 +179,13 @@ test('klik iklan diblokir, iklan di halaman lain tidak disentuh', () => {
   assert.equal(evaluate(off, url).type, 'none');
   assert.equal(settingsForAge(15).hideAds, true);
 });
+
+test('beranda pilihan: topik & channel dinormalisasi', () => {
+  const s = normalizeSettings({
+    ytHomeTopics: '🎵  Lagu anak\nx\n🎵 Lagu anak\nSains',
+    ytRecommendedChannels: 'https://www.youtube.com/@UpinIpin\n@upinipin\n'
+  });
+  assert.deepEqual(s.ytHomeTopics, ['🎵 Lagu anak', 'Sains']);
+  assert.equal(s.ytRecommendedChannels.length, 1);
+  assert.ok(defaultSettings().ytHomeTopics.length > 0);
+});

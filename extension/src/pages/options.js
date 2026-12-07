@@ -66,7 +66,15 @@ const TABS = [
           ['hideComments', 'Sembunyikan komentar & live chat', ''],
           ['disableAutoplay', 'Matikan autoplay', 'Video berikutnya tidak diputar otomatis.'],
           ['hideRecommendations', 'Sembunyikan rekomendasi', 'Daftar di samping video dan layar akhir video.'],
-          ['hideHomeFeed', 'Sembunyikan beranda', 'Anak harus mencari video, tidak disuguhi feed.']
+          ['hideHomeFeed', 'Ganti beranda dengan "Beranda pilihan"', 'Feed YouTube disembunyikan dan diganti topik & channel pilihan Anda (atur di kartu Beranda pilihan).']
+        ]
+      },
+      {
+        title: 'Beranda pilihan',
+        id: 'homeCard',
+        items: [
+          ['ytHomeTopics', 'Tombol topik (satu per baris)', 'Tiap tombol membuka pencarian YouTube untuk topik itu. Emoji di depan hanya hiasan. Contoh: 🎵 Lagu anak', 'list'],
+          ['ytRecommendedChannels', 'Channel pilihan (satu per baris)', 'Ditampilkan sebagai kartu di beranda. Dalam mode whitelist, channel di Daftar channel ikut tampil otomatis. Contoh: @upinipin', 'list']
         ]
       },
       {
@@ -249,6 +257,23 @@ function updateLangInfo() {
 }
 document.getElementById('langCard').addEventListener('change', updateLangInfo);
 
+// ---------- beranda pilihan: aktif atau tidak ----------
+const homeToggle = document.querySelector('[data-key="hideHomeFeed"]');
+const homeInfo = document.createElement('div');
+homeInfo.setAttribute('aria-live', 'polite');
+document.querySelector('#homeCard h2').after(homeInfo);
+
+function updateHomeInfo() {
+  const on = homeToggle.checked || chToggle.checked;
+  homeInfo.className = on ? 'msg ok' : 'msg';
+  homeInfo.style.background = on ? '' : '#eef1f3';
+  homeInfo.textContent = on
+    ? '🏠 Aktif: beranda YouTube diganti panel topik & channel di bawah.'
+    : 'Belum aktif: nyalakan "Ganti beranda dengan Beranda pilihan" di kartu Tampilan.';
+}
+homeToggle.addEventListener('change', updateHomeInfo);
+chToggle.addEventListener('change', updateHomeInfo);
+
 SECURITY.forEach(i => $('securityToggles').appendChild(renderItem(i)));
 
 // ---------- isi & baca form ----------
@@ -268,6 +293,7 @@ function fill(s) {
   updateProfileLabel();
   updateChannelMode();
   updateLangInfo();
+  updateHomeInfo();
 }
 
 function read() {
@@ -294,7 +320,7 @@ document.querySelector('[data-key="childAge"]').addEventListener('input', update
 
 $('applyAge').addEventListener('click', () => {
   const s = read();
-  fill(settingsForAge(s.childAge, { childName: s.childName, keywords: s.keywords, customBlocklist: s.customBlocklist, allowlist: s.allowlist, ytChannels: s.ytChannels, ytHiddenWords: s.ytHiddenWords, ytLangFilter: s.ytLangFilter, ytLangStrict: s.ytLangStrict, ytLangs: s.ytLangs }));
+  fill(settingsForAge(s.childAge, { childName: s.childName, keywords: s.keywords, customBlocklist: s.customBlocklist, allowlist: s.allowlist, ytChannels: s.ytChannels, ytHiddenWords: s.ytHiddenWords, ytLangFilter: s.ytLangFilter, ytLangStrict: s.ytLangStrict, ytLangs: s.ytLangs, ytHomeTopics: s.ytHomeTopics, ytRecommendedChannels: s.ytRecommendedChannels }));
   $('saveMsg').textContent = 'Setelan umur diterapkan. Klik Simpan untuk memakai.';
 });
 
