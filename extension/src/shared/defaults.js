@@ -75,7 +75,7 @@ export const AGE_PROFILES = [
     apply: {
       youtubeRestrict: 'strict', blockSocial: true, hideComments: true,
       disableAutoplay: true, hideRecommendations: true, hideHomeFeed: true,
-      whitelistMode: true, ytChannelWhitelist: true, dailyLimitMinutes: 30
+      whitelistMode: true, ytChannelWhitelist: true, dailyLimitMinutes: 30, ytMinSeconds: 60
     }
   },
   {
@@ -83,7 +83,7 @@ export const AGE_PROFILES = [
     apply: {
       youtubeRestrict: 'strict', blockSocial: true, hideComments: true,
       disableAutoplay: true, hideRecommendations: true, hideHomeFeed: true,
-      whitelistMode: false, ytChannelWhitelist: false, dailyLimitMinutes: 60
+      whitelistMode: false, ytChannelWhitelist: false, dailyLimitMinutes: 60, ytMinSeconds: 60
     }
   },
   {
@@ -91,7 +91,7 @@ export const AGE_PROFILES = [
     apply: {
       youtubeRestrict: 'strict', blockSocial: true, hideComments: true,
       disableAutoplay: true, hideRecommendations: true, hideHomeFeed: false,
-      whitelistMode: false, ytChannelWhitelist: false, dailyLimitMinutes: 90
+      whitelistMode: false, ytChannelWhitelist: false, dailyLimitMinutes: 90, ytMinSeconds: 0
     }
   },
   {
@@ -99,7 +99,7 @@ export const AGE_PROFILES = [
     apply: {
       youtubeRestrict: 'moderate', blockSocial: false, hideComments: false,
       disableAutoplay: true, hideRecommendations: false, hideHomeFeed: false,
-      whitelistMode: false, ytChannelWhitelist: false, dailyLimitMinutes: 120
+      whitelistMode: false, ytChannelWhitelist: false, dailyLimitMinutes: 120, ytMinSeconds: 0
     }
   }
 ];
@@ -150,6 +150,7 @@ export function defaultSettings() {
     ytLangFilter: false,
     ytLangStrict: false,
     ytLangs: [...DEFAULT_LANGS],
+    ytMinSeconds: 0,
     ytHomeTopics: [...DEFAULT_HOME_TOPICS],
     ytRecommendedChannels: []
   };
@@ -173,6 +174,7 @@ export function normalizeSettings(input) {
   s.profile = AGE_PROFILES.some(p => p.id === s.profile) || s.profile === 'kustom' ? s.profile : 'kustom';
   s.youtubeRestrict = ['strict', 'moderate', 'off'].includes(s.youtubeRestrict) ? s.youtubeRestrict : 'strict';
   s.dailyLimitMinutes = Math.max(0, Math.min(24 * 60, Math.floor(Number(s.dailyLimitMinutes) || 0)));
+  s.ytMinSeconds = Math.max(0, Math.min(600, Math.floor(Number(s.ytMinSeconds) || 0)));
   s.keywords = normalizeWords(s.keywords);
   s.ytHiddenWords = normalizeWords(s.ytHiddenWords);
   s.ytHomeTopics = uniq(toList(s.ytHomeTopics).map(t => t.replace(/\s+/g, ' ').trim()).filter(t => t.length >= 2 && t.length <= 60)).slice(0, 30);

@@ -11,6 +11,7 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [x] v0.5.0 filter bahasa video YouTube (chrome.i18n.detectLanguage; id ⊃ ms/jv/su; mode ketat opsional)
 - [x] v0.6.0 iklan: sembunyikan (YouTube & Google Search), blokir klik iklan, sembunyikan tombol CTA iklan video
 - [x] v0.7.0 Beranda pilihan: feed YouTube diganti sapaan, sisa waktu, tombol topik, kartu channel pilihan
+- [x] v0.8.0 sembunyikan video pendek (durasi < batas, juga channel whitelist) + blokir di halaman tonton
 - [x] graphify: graf di `graphify-out/` (lokal, di-.gitignore) + git hook rebuild otomatis + `graphify claude install`
 
 ## Belum

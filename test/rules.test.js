@@ -189,3 +189,10 @@ test('beranda pilihan: topik & channel dinormalisasi', () => {
   assert.equal(s.ytRecommendedChannels.length, 1);
   assert.ok(defaultSettings().ytHomeTopics.length > 0);
 });
+
+test('video pendek: batas durasi per umur & dinormalisasi', () => {
+  assert.equal(settingsForAge(4).ytMinSeconds, 60);
+  assert.equal(settingsForAge(15).ytMinSeconds, 0);
+  assert.equal(normalizeSettings({ ytMinSeconds: '90' }).ytMinSeconds, 90);
+  assert.equal(normalizeSettings({ ytMinSeconds: -5 }).ytMinSeconds, 0);
+});

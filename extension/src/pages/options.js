@@ -62,6 +62,7 @@ const TABS = [
         title: 'Tampilan',
         items: [
           ['hideAds', 'Sembunyikan iklan & blokir klik iklan', 'Iklan di beranda, pencarian, samping video, dan Google Search disembunyikan. Klik iklan diarahkan ke halaman blokir. Iklan video tetap diputar, tetapi tombol "Kunjungi situs" disembunyikan.'],
+          ['ytMinSeconds', 'Sembunyikan video pendek', 'Video biasa yang durasinya di bawah batas ini (mirip Shorts) disembunyikan dari daftar dan diblokir saat dibuka, termasuk dari channel whitelist.', 'select', [['0', 'Mati'], ['60', '< 1 menit'], ['90', '< 1½ menit'], ['120', '< 2 menit'], ['180', '< 3 menit']]],
           ['youtubeRestrict', 'Mode Terbatas YouTube', '', 'select', [['strict', 'Ketat'], ['moderate', 'Sedang'], ['off', 'Mati']]],
           ['hideComments', 'Sembunyikan komentar & live chat', ''],
           ['disableAutoplay', 'Matikan autoplay', 'Video berikutnya tidak diputar otomatis.'],

@@ -34,6 +34,7 @@ if (!st.hasPassword) {
     [!s.ytChannelWhitelist && s.ytChannels.length, `${s.ytChannels.length} channel YouTube diblokir`],
     [s.hideAds, 'Iklan disembunyikan & klik iklan diblokir'],
     [s.ytLangFilter, `Bahasa YouTube: ${s.ytLangs.join(', ') || '(belum dipilih)'}`],
+    [s.ytMinSeconds > 0, `Video YouTube di bawah ${s.ytMinSeconds} detik disembunyikan`],
     [s.ytHiddenWords.length, `${s.ytHiddenWords.length} kata disembunyikan di YouTube`]
   ];
   for (const [on, text] of items) {

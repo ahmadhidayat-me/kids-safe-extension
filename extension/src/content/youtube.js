@@ -7,7 +7,7 @@
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 
   // Tiap filter punya penanda sendiri; item tampil hanya jika tidak ada filter yang menyembunyikannya.
-  const HIDE_FLAGS = ['ksHidden', 'ksChanHidden', 'ksWordHidden', 'ksLangHidden'];
+  const HIDE_FLAGS = ['ksHidden', 'ksChanHidden', 'ksWordHidden', 'ksLangHidden', 'ksDurHidden'];
   function setHidden(item, flag, on) {
     if (on) item.dataset[flag] = '1';
     else delete item.dataset[flag];
@@ -250,6 +250,51 @@
     }
   }
 
+  // ---------- video pendek (bukan Shorts, tapi durasinya di bawah batas) ----------
+  const DUR_SEL = 'ytd-thumbnail-overlay-time-status-renderer, ytm-thumbnail-overlay-time-status-renderer, .yt-badge-shape__text, .badge-shape-wiz__text, badge-shape';
+  function parseDur(text) {
+    const t = String(text || '').trim();
+    if (!/^(\d{1,2}:)?\d{1,2}:\d{2}$/.test(t)) return NaN; // "LIVE", "Mix", dll. = tidak diketahui
+    return t.split(':').reduce((a, b) => a * 60 + Number(b), 0);
+  }
+  function itemSeconds(item) {
+    for (const el of item.querySelectorAll(DUR_SEL)) {
+      const n = parseDur(el.textContent);
+      if (!Number.isNaN(n)) return n;
+    }
+    return NaN;
+  }
+
+  let durVid = null, durSrcAtNav = '', durNavCount = 0;
+  function filterDuration() {
+    const s = ks.settings;
+    if (!s) return;
+    const min = s.ytMinSeconds || 0;
+
+    // Halaman tonton: durasi dari pemutar, hanya bila pemutar sudah memuat sumber baru sejak URL
+    // berganti (agar durasi video sebelumnya tidak terbaca) dan bukan iklan.
+    if (min && location.pathname === '/watch') {
+      const vid = new URL(location.href).searchParams.get('v');
+      const player = document.querySelector('#movie_player');
+      const video = document.querySelector('#movie_player video');
+      const src = video ? video.currentSrc : '';
+      if (vid !== durVid) { durVid = vid; durSrcAtNav = durNavCount++ ? src : ''; }
+      const flexy = document.querySelector('ytd-watch-flexy');
+      const sameVideo = src && src !== durSrcAtNav && (!flexy || flexy.getAttribute('video-id') === vid);
+      if (vid && video && sameVideo && !(player && player.classList.contains('ad-showing')) &&
+          Number.isFinite(video.duration) && video.duration > 0 && video.duration < min) {
+        for (const v of $$('video')) v.pause();
+        ks.blockTo('ytshort', String(Math.round(video.duration)));
+        return;
+      }
+    }
+
+    // Daftar video: baca lencana durasi di thumbnail. Tanpa lencana (belum dimuat, live) = tetap tampil.
+    for (const item of $$(ITEM_SEL)) {
+      setHidden(item, 'ksDurHidden', min > 0 && itemSeconds(item) < min);
+    }
+  }
+
   // ---------- beranda pilihan: ganti feed beranda dengan topik & channel pilihan orang tua ----------
   const topicQuery = t => t.replace(/^[^\p{L}\p{N}]+/u, '').trim();
   const el = (tag, cls, text) => {
@@ -345,6 +390,7 @@
       enforceChannelList();
       filterHiddenWords();
       filterLanguage();
+      filterDuration();
       customHome();
     } catch (e) {
       console.debug('[Ruang Aman] youtube', e);
