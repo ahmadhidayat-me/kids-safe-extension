@@ -14,6 +14,7 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [x] v0.8.0 sembunyikan video pendek (durasi < batas, juga channel whitelist) + blokir di halaman tonton
 - [x] v0.9.0 channel favorit (whitelist) selalu ada + daftar blokir terpisah; beranda: rak video terbaru per channel (otomatis 12/8/4)
 - [x] v0.10.0 bahasa utama (paling atas di pencarian) + bahasa tambahan; iklan video: gambar ditutup, dibisukan, kartu/tautan hilang, Lewati otomatis
+- [x] v0.10.1 urutan pencarian: utama → tambahan → tidak jelas → lain; deteksi dibantu kata umum ID/EN
 - [x] graphify: graf di `graphify-out/` (lokal, di-.gitignore) + git hook rebuild otomatis + `graphify claude install`
 
 ## Belum

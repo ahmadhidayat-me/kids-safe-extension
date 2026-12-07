@@ -166,9 +166,25 @@
   // ---------- filter bahasa: hanya video berbahasa terpilih (dideteksi dari judul) ----------
   const langCache = new Map(); // teks → kode bahasa ('' = tidak yakin)
 
+  // Kata umum per bahasa. Pendeteksi Chrome sering salah pada judul pendek (judul Indonesia terbaca
+  // Latin/Swahili/Shona, judul Inggris terbaca Afrikaans); ≥2 kata umum dianggap bukti cukup.
+  const COMMON_WORDS = {
+    id: 'lagu anak dan untuk yang di ini itu dengan bahasa indonesia ayo menit belajar bermain kumpulan kompilasi cerita dongeng lainnya hewan balita cepat datang naik kereta suka hati mari kita aku kamu tidak ada sama satu dua tiga warna mengenal huruf angka bernyanyi nyanyi lucu terbaru populer sekolah teman rumah bersama mainan buah sayur',
+    en: 'the and for kids kid song songs you your with of to in is are my we little baby rhymes nursery more most learn learning children fun happy know it this collection compilation video videos toddler toddlers let lets play colors numbers animals'
+  };
+  const WORD_SETS = Object.fromEntries(Object.entries(COMMON_WORDS).map(([k, v]) => [k, new Set(v.split(' '))]));
+  function wordHint(t) {
+    const words = t.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+    return Object.entries(WORD_SETS)
+      .map(([lang, set]) => [lang, words.filter(w => set.has(w)).length])
+      .filter(([, n]) => n >= 2)
+      .sort((a, b) => b[1] - a[1])
+      .map(([lang]) => lang);
+  }
+
   async function detectLang(text) {
     const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 600);
-    if (t.length < 4) return '';
+    if (t.length < 4) return { code: '', langs: [], confident: false };
     if (langCache.has(t)) return langCache.get(t);
     // Hasil: kode bahasa teratas, semua kandidat (≥15%), dan apakah tebakannya cukup yakin.
     const res = { code: '', langs: [], confident: false };
@@ -181,6 +197,12 @@
       // cukup panjang dan persentase tinggi sebelum video disembunyikan.
       res.confident = Boolean(r && r.isReliable && langs[0] && langs[0].percentage >= 70 && t.length >= 25);
     } catch { /* biarkan tidak yakin */ }
+    const hint = wordHint(t);
+    if (hint.length) {
+      const doubtful = !res.confident || !KNOWN_LANGS.has(res.code);
+      res.langs = [...new Set(doubtful ? [...hint, ...res.langs] : [...res.langs, ...hint])];
+      if (doubtful) { res.code = hint[0]; res.confident = true; }
+    }
     if (langCache.size > 3000) langCache.clear();
     langCache.set(t, res);
     return res;
@@ -214,10 +236,11 @@
     return title.trim() + (snip ? '. ' + snip.textContent.trim().slice(0, 200) : '');
   }
 
-  // 0 = bahasa utama, 1 = tidak jelas (sering judul pendek berbahasa utama), 2 = bahasa lain.
-  function langRank(res, primary) {
+  // 0 = bahasa utama, 1 = bahasa tambahan, 2 = tidak jelas, 3 = bahasa lain.
+  function langRank(res, primary, extra) {
     if (res.langs.some(c => primary.has(c))) return 0;
-    return res.confident && KNOWN_LANGS.has(res.code) ? 2 : 1;
+    if (res.langs.some(c => extra.has(c))) return 1;
+    return res.confident && KNOWN_LANGS.has(res.code) ? 3 : 2;
   }
   // Urutkan lewat CSS `order` (tanpa memindah elemen milik YouTube), per kelompok hasil pencarian.
   function rankItem(item, rank) {
@@ -240,6 +263,7 @@
     if (!s.ytLangFilter && !rankSearch) return;
     const sig = JSON.stringify([s.ytLangFilter, s.ytLangStrict, s.ytPrimaryLang, s.ytLangs, rankSearch]) + '|';
     const primary = familySet([s.ytPrimaryLang]);
+    const extra = familySet(s.ytLangs);
 
     // Halaman tonton: judul + awal deskripsi.
     if (s.ytLangFilter && location.pathname === '/watch') {
@@ -270,7 +294,7 @@
         if (item.dataset.ksLang !== key) return; // elemen sudah dipakai ulang untuk video lain
         item.dataset.ksLangCode = `${res.langs.join('+') || 'und'}${res.confident ? '' : '?'}`;
         setHidden(item, 'ksLangHidden', s.ytLangFilter && !langAllowed(res, s));
-        rankItem(item, rankSearch ? langRank(res, primary) : null);
+        rankItem(item, rankSearch ? langRank(res, primary, extra) : null);
       });
     }
   }
