@@ -1,0 +1,13 @@
+/* Google, Bing, DuckDuckGo: sembunyikan tombol pencarian suara. */
+html[data-ks~="mic"] div[aria-label="Search by voice"],
+html[data-ks~="mic"] div[aria-label="Telusuri dengan suara"],
+html[data-ks~="mic"] div[aria-label="Penelusuran suara"],
+html[data-ks~="mic"] [role="button"][aria-label*="voice" i],
+html[data-ks~="mic"] [role="button"][aria-label*="suara" i],
+html[data-ks~="mic"] button[aria-label*="voice" i],
+html[data-ks~="mic"] button[aria-label*="suara" i],
+html[data-ks~="mic"] .XDyW0e,
+html[data-ks~="mic"] #sb_form .mic_cont,
+html[data-ks~="mic"] #mic_cont_icon {
+  display: none !important;
+}

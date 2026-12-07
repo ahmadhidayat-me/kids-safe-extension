@@ -1,0 +1,86 @@
+/* Disembunyikan berdasarkan penanda html[data-ks~="…"] yang dipasang common.js. */
+
+/* ---------- Shorts ---------- */
+html[data-ks~="shorts"] ytd-reel-shelf-renderer,
+html[data-ks~="shorts"] ytd-rich-shelf-renderer[is-shorts],
+html[data-ks~="shorts"] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[data-ks~="shorts"] ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+html[data-ks~="shorts"] ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model-v2),
+html[data-ks~="shorts"] grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+html[data-ks~="shorts"] grid-shelf-view-model:has(ytm-shorts-lockup-view-model-v2),
+html[data-ks~="shorts"] ytm-shorts-lockup-view-model,
+html[data-ks~="shorts"] ytm-shorts-lockup-view-model-v2,
+html[data-ks~="shorts"] ytd-reel-item-renderer,
+html[data-ks~="shorts"] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+html[data-ks~="shorts"] ytd-video-renderer:has(a[href^="/shorts/"]),
+html[data-ks~="shorts"] ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+html[data-ks~="shorts"] ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+html[data-ks~="shorts"] yt-lockup-view-model:has(a[href^="/shorts/"]),
+html[data-ks~="shorts"] ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+html[data-ks~="shorts"] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-ks~="shorts"] ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
+html[data-ks~="shorts"] ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html[data-ks~="shorts"] yt-tab-shape[tab-title="Shorts"],
+html[data-ks~="shorts"] ytd-shorts,
+/* m.youtube.com */
+html[data-ks~="shorts"] ytm-reel-shelf-renderer,
+html[data-ks~="shorts"] ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+html[data-ks~="shorts"] ytm-video-with-context-renderer:has(a[href^="/shorts/"]),
+html[data-ks~="shorts"] ytm-pivot-bar-item-renderer:has(.pivot-shorts) {
+  display: none !important;
+}
+
+/* ---------- Pencarian suara ---------- */
+html[data-ks~="mic"] #voice-search-button,
+html[data-ks~="mic"] ytd-searchbox + #voice-search-button,
+html[data-ks~="mic"] button[aria-label*="voice" i],
+html[data-ks~="mic"] button[aria-label*="suara" i],
+html[data-ks~="mic"] ytm-voice-search-button-renderer {
+  display: none !important;
+}
+
+/* ---------- Komentar & live chat ---------- */
+html[data-ks~="comments"] ytd-comments#comments,
+html[data-ks~="comments"] #comments,
+html[data-ks~="comments"] ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"],
+html[data-ks~="comments"] ytd-comments-entry-point-header-renderer,
+html[data-ks~="comments"] ytm-comment-section-renderer,
+html[data-ks~="comments"] ytm-comments-entry-point-header-renderer,
+html[data-ks~="comments"] #chat,
+html[data-ks~="comments"] #chat-container,
+html[data-ks~="comments"] ytd-live-chat-frame {
+  display: none !important;
+}
+
+/* ---------- Rekomendasi (samping video & layar akhir) ---------- */
+html[data-ks~="reco"] #related,
+html[data-ks~="reco"] ytd-watch-next-secondary-results-renderer,
+html[data-ks~="reco"] .ytp-endscreen-content,
+html[data-ks~="reco"] .html5-endscreen,
+html[data-ks~="reco"] .ytp-ce-element,
+html[data-ks~="reco"] .ytp-suggestion-set,
+html[data-ks~="reco"] .ytp-pause-overlay,
+html[data-ks~="reco"] ytm-item-section-renderer[section-identifier="related-items"],
+html[data-ks~="reco"] ytd-merch-shelf-renderer {
+  display: none !important;
+}
+
+/* ---------- Autoplay (sembunyikan layar "video berikutnya") ---------- */
+html[data-ks~="autoplay"] .ytp-autonav-endscreen-upnext-container,
+html[data-ks~="autoplay"] .ytp-autonav-endscreen-countdown-overlay {
+  display: none !important;
+}
+
+/* ---------- Beranda: ganti feed dengan pesan ---------- */
+html[data-ks~="home"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html[data-ks~="home"] ytm-browse ytm-rich-grid-renderer {
+  display: none !important;
+}
+html[data-ks~="home"] ytd-browse[page-subtype="home"]::before {
+  content: "Beranda disembunyikan. Gunakan kotak pencarian di atas untuk mencari video.";
+  display: block;
+  padding: 64px 24px;
+  text-align: center;
+  font: 500 18px/1.5 Roboto, Arial, sans-serif;
+  color: var(--yt-spec-text-secondary, #606060);
+}

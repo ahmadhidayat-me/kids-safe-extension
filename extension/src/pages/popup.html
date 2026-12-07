@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    body { width: 320px; background: #fff; }
+    .p { padding: 16px; }
+    ul { list-style: none; padding: 0; margin: 12px 0; }
+    li { padding: 4px 0; font-size: 14px; }
+    .btn { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="p">
+    <div class="brand" style="margin-bottom:12px"><img src="../../icons/icon32.png" alt="" style="width:28px;height:28px"><b>Ruang Aman Anak</b></div>
+    <div id="setup" hidden>
+      <p>Perlindungan belum diatur.</p>
+      <button class="btn" id="startSetup">Mulai pengaturan</button>
+    </div>
+    <div id="main" hidden>
+      <p id="hello" style="font-weight:600"></p>
+      <div id="timeBox">
+        <div class="bar" id="bar"><i></i></div>
+        <p class="small muted" id="timeText" style="margin-top:6px"></p>
+      </div>
+      <ul id="list"></ul>
+      <button class="btn secondary" id="openOptions">🔒 Pengaturan orang tua</button>
+    </div>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

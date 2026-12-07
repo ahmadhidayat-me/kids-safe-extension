@@ -1,0 +1,9 @@
+{
+  "name": "ruang-aman-anak",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension kontrol orang tua. Tidak ada dependensi; package.json hanya untuk tes Node.",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

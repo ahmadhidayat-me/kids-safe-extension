@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "Ruang Aman Anak",
+  "short_name": "Ruang Aman",
+  "version": "0.1.0",
+  "description": "Internet lebih aman untuk anak: tanpa Shorts/Reels/TikTok, tanpa pencarian suara, SafeSearch, filter umur, dan password orang tua.",
+  "minimum_chrome_version": "121",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Ruang Aman Anak",
+    "default_popup": "src/pages/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_page": "src/pages/options.html",
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "declarativeNetRequest",
+    "tabs",
+    "alarms",
+    "contentSettings"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "incognito": "spanning",
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/content/common.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "css": ["src/content/youtube.css"],
+      "js": ["src/content/youtube.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "include_globs": ["*://*.google.*/*", "*://*.bing.com/*", "*://duckduckgo.com/*"],
+      "css": ["src/content/google.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.instagram.com/*", "*://*.facebook.com/*"],
+      "css": ["src/content/social.css"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["src/pages/blocked.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

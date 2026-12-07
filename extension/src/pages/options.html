@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pengaturan orang tua — Ruang Aman Anak</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand"><img src="../../icons/icon48.png" alt=""><b>Ruang Aman Anak</b>
+      <span class="grow"></span><button id="lockBtn" class="btn secondary" hidden>🔒 Kunci</button></div>
+
+    <!-- Belum ada password -->
+    <section id="noPassword" hidden class="card">
+      <h2>Belum diatur</h2>
+      <p>Buat password orang tua terlebih dahulu.</p>
+      <a class="btn" href="onboarding.html">Mulai pengaturan</a>
+    </section>
+
+    <!-- Layar kunci -->
+    <form id="lockScreen" hidden class="card" style="max-width:420px">
+      <h2>🔒 Khusus orang tua</h2>
+      <label class="field"><span>Password orang tua</span>
+        <input type="password" id="unlockPw" autocomplete="current-password" required autofocus></label>
+      <div id="unlockErr" class="msg err" hidden></div>
+      <button class="btn" type="submit">Buka pengaturan</button>
+    </form>
+
+    <!-- Pengaturan -->
+    <form id="settingsForm" hidden autocomplete="off">
+      <div id="incogWarn" class="msg warn" hidden>
+        ⚠️ Ekstensi tidak aktif di Incognito. Pasang Chrome policy dari folder <code>policy/</code> untuk mematikan Incognito, atau izinkan ekstensi di mode Samaran.
+      </div>
+
+      <div class="card">
+        <h2>Anak</h2>
+        <div class="row">
+          <label class="field grow"><span>Nama panggilan</span><input type="text" data-key="childName" maxlength="40"></label>
+          <label class="field" style="width:120px"><span>Umur</span><input type="number" data-key="childAge" min="0" max="17"></label>
+        </div>
+        <div class="row">
+          <span class="pill" id="profileLabel"></span>
+          <button type="button" class="btn secondary" id="applyAge">Terapkan setelan bawaan untuk umur ini</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Waktu layar</h2>
+        <label class="field"><span>Batas situs hiburan per hari (menit, 0 = tanpa batas)</span>
+          <input type="number" data-key="dailyLimitMinutes" min="0" max="1440" step="5"></label>
+        <div class="bar" id="usageBar"><i></i></div>
+        <div class="row" style="margin-top:8px">
+          <span class="small muted grow" id="usageText"></span>
+          <button type="button" class="btn secondary" id="resetUsage">Reset hari ini</button>
+        </div>
+        <p class="small muted" style="margin-top:8px">Dihitung untuk YouTube, TikTok, Instagram, Facebook, X, Reddit, Twitch, Netflix, Vidio, dan sejenisnya.</p>
+      </div>
+
+      <div id="sections"></div>
+
+      <div class="card">
+        <h2>Keamanan</h2>
+        <div id="securityToggles"></div>
+        <h3 style="margin-top:12px">Ganti password</h3>
+        <div class="row">
+          <input type="password" id="oldPw" placeholder="Password lama" class="grow" style="width:auto" autocomplete="current-password">
+          <input type="password" id="newPw" placeholder="Password baru (min. 6)" class="grow" style="width:auto" autocomplete="new-password">
+          <button type="button" class="btn secondary" id="changePw">Ganti</button>
+        </div>
+        <div id="pwMsg" class="msg" hidden></div>
+      </div>
+
+      <div class="savebar row">
+        <span id="saveMsg" class="grow small"></span>
+        <button class="btn" type="submit">Simpan pengaturan</button>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

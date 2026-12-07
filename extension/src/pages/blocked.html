@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halaman diblokir — Ruang Aman Anak</title>
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    body { background: linear-gradient(180deg, #e3f6f0, #f6f8f9 60%); min-height: 100vh; }
+    .hero { text-align: center; padding: 48px 20px 8px; }
+    .emoji { font-size: 84px; line-height: 1; margin-bottom: 16px; }
+    .hero h1 { font-size: 28px; }
+    .hero p { font-size: 17px; max-width: 520px; margin: 8px auto; }
+    details.card { max-width: 480px; margin: 28px auto 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    .url { word-break: break-all; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="hero">
+      <div class="emoji" id="emoji">🛡️</div>
+      <h1 id="title">Halaman ini diblokir</h1>
+      <p id="text" class="muted"></p>
+      <div class="row" style="justify-content:center;margin-top:20px">
+        <button class="btn" id="home">🏠 Ke halaman awal</button>
+      </div>
+    </div>
+
+    <details class="card" id="parent">
+      <summary>Untuk orang tua</summary>
+      <p class="small muted" style="margin-top:12px">Alamat: <span class="url" id="url"></span></p>
+      <form id="parentForm" autocomplete="off">
+        <label class="field"><span>Password orang tua</span>
+          <input type="password" id="pw" required autocomplete="current-password"></label>
+        <label class="field" id="durationField"><span id="durationLabel">Izinkan situs ini selama</span>
+          <select id="minutes">
+            <option value="15">15 menit</option>
+            <option value="30" selected>30 menit</option>
+            <option value="60">1 jam</option>
+            <option value="120">2 jam</option>
+          </select></label>
+        <div id="err" class="msg err" hidden></div>
+        <button class="btn" type="submit" id="action">Izinkan</button>
+      </form>
+    </details>
+  </main>
+  <script type="module" src="blocked.js"></script>
+</body>
+</html>

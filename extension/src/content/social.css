@@ -1,0 +1,10 @@
+/* Instagram & Facebook: sembunyikan pintu masuk Reels. */
+html[data-ks~="reels"] a[href="/reels/"],
+html[data-ks~="reels"] a[href^="/reels/"],
+html[data-ks~="reels"] a[href*="/reel/"],
+html[data-ks~="reels"] a[href*="facebook.com/reel"],
+html[data-ks~="reels"] div[aria-label="Reels"],
+html[data-ks~="reels"] div[aria-label="Reels and short videos"],
+html[data-ks~="reels"] div[aria-label="Reels dan video pendek"] {
+  display: none !important;
+}

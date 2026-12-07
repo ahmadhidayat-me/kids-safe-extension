@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selamat datang — Ruang Aman Anak</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand"><img src="../../icons/icon48.png" alt=""><b>Ruang Aman Anak</b></div>
+
+    <section id="step-setup">
+      <h1>Atur perlindungan dalam 1 menit</h1>
+      <p class="muted">Halaman ini untuk orang tua. Pengaturan dikunci dengan password yang hanya Anda ketahui.</p>
+
+      <form id="setup" class="card" autocomplete="off">
+        <h2>1. Tentang anak</h2>
+        <div class="row">
+          <label class="field grow"><span>Nama panggilan (opsional)</span>
+            <input type="text" id="childName" maxlength="40" placeholder="mis. Raka"></label>
+          <label class="field" style="width:140px"><span>Umur</span>
+            <input type="number" id="childAge" min="0" max="17" value="8" required></label>
+        </div>
+        <p id="profileInfo" class="msg ok"></p>
+
+        <h2 style="margin-top:18px">2. Password orang tua</h2>
+        <p class="small muted">Dipakai untuk membuka pengaturan, membuka situs yang diblokir, dan menambah waktu layar. Tidak bisa dipulihkan, jadi catat di tempat aman.</p>
+        <label class="field"><span>Password (min. 6 karakter)</span>
+          <input type="password" id="pw1" minlength="6" required autocomplete="new-password"></label>
+        <label class="field"><span>Ulangi password</span>
+          <input type="password" id="pw2" minlength="6" required autocomplete="new-password"></label>
+        <div id="err" class="msg err" hidden></div>
+        <button class="btn" type="submit">Aktifkan perlindungan</button>
+      </form>
+    </section>
+
+    <section id="step-exists" hidden>
+      <h1>Perlindungan sudah aktif</h1>
+      <p>Password orang tua sudah dibuat. Buka pengaturan untuk mengubah apa pun.</p>
+      <a class="btn" href="options.html">Buka pengaturan orang tua</a>
+    </section>
+
+    <section id="step-done" hidden>
+      <h1>Perlindungan aktif ✅</h1>
+      <div class="card">
+        <h2>Langkah penting agar tidak mudah dimatikan</h2>
+        <ol>
+          <li><b>Matikan mode Incognito & Tamu</b> lewat Chrome policy (skrip ada di folder <code>policy/</code> proyek ini). Tanpa ini anak bisa membuka jendela Incognito tanpa filter.
+            <div id="incog" class="msg warn small" hidden>Ekstensi belum diizinkan di Incognito. Sementara policy belum dipasang, aktifkan "Izinkan dalam mode Samaran" di halaman detail ekstensi.</div></li>
+          <li><b>Kunci ekstensi agar tidak bisa dihapus</b>: pasang dari Chrome Web Store, lalu jalankan skrip policy dengan ID ekstensi.</li>
+          <li><b>Jangan beri anak akun admin</b> di komputer, supaya policy tidak bisa dihapus.</li>
+        </ol>
+        <p class="small muted">Detail lengkap ada di <code>docs/PANDUAN-ORANG-TUA.md</code>.</p>
+      </div>
+      <a class="btn" href="options.html">Lanjut ke pengaturan</a>
+    </section>
+  </main>
+  <script type="module" src="onboarding.js"></script>
+</body>
+</html>
