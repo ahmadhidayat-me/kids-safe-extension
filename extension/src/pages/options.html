@@ -5,6 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pengaturan orang tua — Ruang Aman Anak</title>
   <link rel="stylesheet" href="ui.css">
+  <style>
+    .wrap { max-width: 980px; }
+    .layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+    .tabs { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .tab {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      font: 600 15px/1.2 inherit; font-family: inherit; color: var(--text);
+      padding: 11px 14px; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+    }
+    .tab:hover { background: #eaeef1; }
+    .tab[aria-selected="true"] { background: var(--brand-soft); color: var(--brand-dark); }
+    .tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+    .tab .ico { width: 22px; text-align: center; }
+    .panel > h1 { font-size: 22px; margin-bottom: 4px; }
+    .panel > .lead { color: var(--muted); margin-bottom: 16px; }
+    .dirty { color: #7a5600; font-weight: 600; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .tabs { position: static; flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+      .tab { width: auto; white-space: nowrap; }
+    }
+  </style>
 </head>
 <body>
   <main class="wrap">
@@ -33,42 +55,51 @@
         ⚠️ Ekstensi tidak aktif di Incognito. Pasang Chrome policy dari folder <code>policy/</code> untuk mematikan Incognito, atau izinkan ekstensi di mode Samaran.
       </div>
 
-      <div class="card">
-        <h2>Anak</h2>
-        <div class="row">
-          <label class="field grow"><span>Nama panggilan</span><input type="text" data-key="childName" maxlength="40"></label>
-          <label class="field" style="width:120px"><span>Umur</span><input type="number" data-key="childAge" min="0" max="17"></label>
-        </div>
-        <div class="row">
-          <span class="pill" id="profileLabel"></span>
-          <button type="button" class="btn secondary" id="applyAge">Terapkan setelan bawaan untuk umur ini</button>
-        </div>
-      </div>
+      <div class="layout">
+        <nav class="tabs" role="tablist" aria-label="Bagian pengaturan" id="tabs"></nav>
 
-      <div class="card">
-        <h2>Waktu layar</h2>
-        <label class="field"><span>Batas situs hiburan per hari (menit, 0 = tanpa batas)</span>
-          <input type="number" data-key="dailyLimitMinutes" min="0" max="1440" step="5"></label>
-        <div class="bar" id="usageBar"><i></i></div>
-        <div class="row" style="margin-top:8px">
-          <span class="small muted grow" id="usageText"></span>
-          <button type="button" class="btn secondary" id="resetUsage">Reset hari ini</button>
-        </div>
-        <p class="small muted" style="margin-top:8px">Dihitung untuk YouTube, TikTok, Instagram, Facebook, X, Reddit, Twitch, Netflix, Vidio, dan sejenisnya.</p>
-      </div>
+        <div id="panels">
+          <section class="panel" data-tab="umum">
+            <div class="card">
+              <h2>Anak</h2>
+              <div class="row">
+                <label class="field grow"><span>Nama panggilan</span><input type="text" data-key="childName" maxlength="40"></label>
+                <label class="field" style="width:120px"><span>Umur</span><input type="number" data-key="childAge" min="0" max="17"></label>
+              </div>
+              <div class="row">
+                <span class="pill" id="profileLabel"></span>
+                <button type="button" class="btn secondary" id="applyAge">Terapkan setelan bawaan untuk umur ini</button>
+              </div>
+            </div>
+            <div class="card">
+              <h2>Waktu layar</h2>
+              <label class="field"><span>Batas situs hiburan per hari (menit, 0 = tanpa batas)</span>
+                <input type="number" data-key="dailyLimitMinutes" min="0" max="1440" step="5"></label>
+              <div class="bar" id="usageBar"><i></i></div>
+              <div class="row" style="margin-top:8px">
+                <span class="small muted grow" id="usageText"></span>
+                <button type="button" class="btn secondary" id="resetUsage">Reset hari ini</button>
+              </div>
+              <p class="small muted" style="margin-top:8px">Dihitung untuk YouTube, TikTok, Instagram, Facebook, X, Reddit, Twitch, Netflix, Vidio, dan sejenisnya.</p>
+            </div>
+          </section>
 
-      <div id="sections"></div>
-
-      <div class="card">
-        <h2>Keamanan</h2>
-        <div id="securityToggles"></div>
-        <h3 style="margin-top:12px">Ganti password</h3>
-        <div class="row">
-          <input type="password" id="oldPw" placeholder="Password lama" class="grow" style="width:auto" autocomplete="current-password">
-          <input type="password" id="newPw" placeholder="Password baru (min. 6)" class="grow" style="width:auto" autocomplete="new-password">
-          <button type="button" class="btn secondary" id="changePw">Ganti</button>
+          <section class="panel" data-tab="keamanan">
+            <div class="card">
+              <h2>Perlindungan ekstensi</h2>
+              <div id="securityToggles"></div>
+            </div>
+            <div class="card">
+              <h2>Ganti password</h2>
+              <div class="row">
+                <input type="password" id="oldPw" placeholder="Password lama" class="grow" style="width:auto" autocomplete="current-password">
+                <input type="password" id="newPw" placeholder="Password baru (min. 6)" class="grow" style="width:auto" autocomplete="new-password">
+                <button type="button" class="btn secondary" id="changePw">Ganti</button>
+              </div>
+              <div id="pwMsg" class="msg" hidden></div>
+            </div>
+          </section>
         </div>
-        <div id="pwMsg" class="msg" hidden></div>
       </div>
 
       <div class="savebar row">

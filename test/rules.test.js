@@ -154,3 +154,9 @@ test('kata kunci di judul halaman', async () => {
   assert.equal(findKeyword('Diskon 100% hari ini', kws), '', 'tanda % tidak membuat error');
   assert.equal(findKeyword('https://x.com/?q=slot%20gacor', kws), 'slot gacor');
 });
+
+test('kata tersembunyi YouTube dinormalisasi', () => {
+  const s = normalizeSettings({ ytHiddenWords: 'Anomali\n anomaly \nab\nanomaly' });
+  assert.deepEqual(s.ytHiddenWords, ['anomali', 'anomaly']);
+  assert.deepEqual(defaultSettings().ytHiddenWords, []);
+});

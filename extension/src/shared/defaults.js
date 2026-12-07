@@ -123,7 +123,8 @@ export function defaultSettings() {
     keywords: [...DEFAULT_KEYWORDS],
     customBlocklist: [],
     allowlist: [...DEFAULT_ALLOWLIST],
-    ytChannels: []
+    ytChannels: [],
+    ytHiddenWords: []
   };
 }
 
@@ -145,11 +146,16 @@ export function normalizeSettings(input) {
   s.profile = AGE_PROFILES.some(p => p.id === s.profile) || s.profile === 'kustom' ? s.profile : 'kustom';
   s.youtubeRestrict = ['strict', 'moderate', 'off'].includes(s.youtubeRestrict) ? s.youtubeRestrict : 'strict';
   s.dailyLimitMinutes = Math.max(0, Math.min(24 * 60, Math.floor(Number(s.dailyLimitMinutes) || 0)));
-  s.keywords = uniq(toList(s.keywords).map(k => k.toLowerCase().replace(/\s+/g, ' ').trim()).filter(k => k.length >= 3)).slice(0, 200);
+  s.keywords = normalizeWords(s.keywords);
+  s.ytHiddenWords = normalizeWords(s.ytHiddenWords);
   s.customBlocklist = uniq(toList(s.customBlocklist).map(normalizeDomain).filter(Boolean)).slice(0, 500);
   s.allowlist = uniq(toList(s.allowlist).map(normalizeDomain).filter(Boolean)).slice(0, 500);
   s.ytChannels = uniq(toList(s.ytChannels).map(normalizeChannel).filter(Boolean)).slice(0, 500);
   return s;
+}
+
+function normalizeWords(v) {
+  return uniq(toList(v).map(k => k.toLowerCase().replace(/\s+/g, ' ').trim()).filter(k => k.length >= 3)).slice(0, 200);
 }
 
 function toList(v) {

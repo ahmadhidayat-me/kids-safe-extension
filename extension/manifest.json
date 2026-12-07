@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Ruang Aman Anak",
   "short_name": "Ruang Aman",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Internet lebih aman untuk anak: tanpa Shorts/Reels/TikTok, tanpa pencarian suara, SafeSearch, filter umur, dan password orang tua.",
   "minimum_chrome_version": "121",
   "icons": {

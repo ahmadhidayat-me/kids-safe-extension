@@ -3,47 +3,82 @@ import { profileForAge, settingsForAge } from '../shared/defaults.js';
 const $ = id => document.getElementById(id);
 const send = msg => chrome.runtime.sendMessage(msg);
 
-// Bagian pengaturan dirender dari data agar mudah ditambah.
-const SECTIONS = [
+// Tab & isi pengaturan dirender dari data agar mudah ditambah.
+// `cards` = kartu yang dirender; tab tanpa `cards` memakai panel statis di options.html.
+const TABS = [
+  { id: 'umum', icon: '👧', label: 'Anak & waktu', lead: 'Umur menentukan setelan bawaan. Waktu layar berlaku untuk situs hiburan.' },
   {
-    title: 'Video pendek & suara',
-    items: [
-      ['hideShorts', 'Hilangkan YouTube Shorts & blokir TikTok', 'Link Shorts dibuka sebagai video biasa; rak & tab Shorts disembunyikan.'],
-      ['hideSocialReels', 'Hilangkan Reels Instagram & Facebook', ''],
-      ['hideVoiceSearch', 'Sembunyikan tombol pencarian suara', 'YouTube, Google, Bing, DuckDuckGo.'],
-      ['blockMicrophone', 'Blokir akses mikrofon untuk semua situs', 'Pencarian suara tidak berfungsi walau tombolnya muncul.']
+    id: 'video', icon: '🎬', label: 'Video pendek & suara', lead: 'Shorts, Reels, TikTok, dan pencarian suara.',
+    cards: [{
+      title: 'Video pendek & suara',
+      items: [
+        ['hideShorts', 'Hilangkan YouTube Shorts & blokir TikTok', 'Link Shorts dibuka sebagai video biasa; rak & tab Shorts disembunyikan.'],
+        ['hideSocialReels', 'Hilangkan Reels Instagram & Facebook', ''],
+        ['hideVoiceSearch', 'Sembunyikan tombol pencarian suara', 'YouTube, Google, Bing, DuckDuckGo.'],
+        ['blockMicrophone', 'Blokir akses mikrofon untuk semua situs', 'Pencarian suara tidak berfungsi walau tombolnya muncul.']
+      ]
+    }]
+  },
+  {
+    id: 'filter', icon: '🛡️', label: 'Penyaringan konten', lead: 'Berlaku di semua situs.',
+    cards: [
+      {
+        title: 'Mesin pencari & situs',
+        items: [
+          ['safeSearch', 'Paksa SafeSearch', 'Google, Bing, DuckDuckGo, Yahoo.'],
+          ['blockAdult', 'Blokir situs dewasa & video chat acak', ''],
+          ['blockSocial', 'Blokir media sosial', 'Instagram, Facebook, X, Snapchat, Discord, Reddit, dll.'],
+          ['customBlocklist', 'Situs tambahan yang diblokir (satu domain per baris)', 'mis. contoh.com', 'list']
+        ]
+      },
+      {
+        title: 'Kata kunci terlarang',
+        items: [
+          ['keywordFilter', 'Blokir kata kunci terlarang', 'Halaman diblokir jika alamat, kata pencarian, atau judulnya (title bar) memuat kata ini. Di YouTube, video yang memuatnya juga disembunyikan.'],
+          ['keywords', 'Daftar kata kunci (satu per baris)', 'Minimal 3 huruf. Hindari kata yang terlalu umum.', 'list']
+        ]
+      }
     ]
   },
   {
-    title: 'Penyaringan konten',
-    items: [
-      ['safeSearch', 'Paksa SafeSearch', 'Google, Bing, DuckDuckGo, Yahoo.'],
-      ['youtubeRestrict', 'Mode Terbatas YouTube', '', 'select', [['strict', 'Ketat'], ['moderate', 'Sedang'], ['off', 'Mati']]],
-      ['blockAdult', 'Blokir situs dewasa & video chat acak', ''],
-      ['blockSocial', 'Blokir media sosial', 'Instagram, Facebook, X, Snapchat, Discord, Reddit, dll.'],
-      ['keywordFilter', 'Blokir kata kunci terlarang', 'Berlaku untuk alamat situs, kata pencarian, dan judul halaman (title bar).'],
-      ['keywords', 'Daftar kata kunci (satu per baris)', 'Halaman diblokir jika alamat atau judulnya mengandung salah satu kata ini.', 'list'],
-      ['customBlocklist', 'Situs tambahan yang diblokir (satu domain per baris)', 'mis. contoh.com', 'list']
+    id: 'youtube', icon: '▶️', label: 'YouTube', lead: 'Tampilan dan isi YouTube.',
+    cards: [
+      {
+        title: 'Kata tersembunyi',
+        items: [
+          ['ytHiddenWords', 'Video dengan kata ini tidak ditampilkan (satu per baris)', 'Dicocokkan ke judul, deskripsi, dan nama channel di beranda, pencarian, dan daftar samping. Video yang dibuka langsung juga diblokir. Contoh: anomali, anomaly.', 'list']
+        ]
+      },
+      {
+        title: 'Tampilan',
+        items: [
+          ['youtubeRestrict', 'Mode Terbatas YouTube', '', 'select', [['strict', 'Ketat'], ['moderate', 'Sedang'], ['off', 'Mati']]],
+          ['hideComments', 'Sembunyikan komentar & live chat', ''],
+          ['disableAutoplay', 'Matikan autoplay', 'Video berikutnya tidak diputar otomatis.'],
+          ['hideRecommendations', 'Sembunyikan rekomendasi', 'Daftar di samping video dan layar akhir video.'],
+          ['hideHomeFeed', 'Sembunyikan beranda', 'Anak harus mencari video, tidak disuguhi feed.']
+        ]
+      },
+      {
+        title: 'Channel pilihan',
+        items: [
+          ['ytChannelWhitelist', 'Hanya channel pilihan orang tua', 'Video dari channel lain diblokir.'],
+          ['ytChannels', 'Channel yang diizinkan (@handle atau URL channel, satu per baris)', '', 'list']
+        ]
+      }
     ]
   },
   {
-    title: 'YouTube',
-    items: [
-      ['hideComments', 'Sembunyikan komentar & live chat', ''],
-      ['disableAutoplay', 'Matikan autoplay', 'Video berikutnya tidak diputar otomatis.'],
-      ['hideRecommendations', 'Sembunyikan rekomendasi', 'Daftar di samping video dan layar akhir video.'],
-      ['hideHomeFeed', 'Sembunyikan beranda', 'Anak harus mencari video, tidak disuguhi feed.'],
-      ['ytChannelWhitelist', 'Hanya channel pilihan orang tua', 'Video dari channel lain diblokir.'],
-      ['ytChannels', 'Channel yang diizinkan (@handle atau URL channel, satu per baris)', '', 'list']
-    ]
+    id: 'putih', icon: '✅', label: 'Daftar putih', lead: 'Cocok untuk balita: hanya situs pilihan yang bisa dibuka.',
+    cards: [{
+      title: 'Mode daftar putih',
+      items: [
+        ['whitelistMode', 'Hanya situs yang diizinkan', 'Semua situs lain diblokir.'],
+        ['allowlist', 'Situs yang diizinkan (satu domain per baris)', '', 'list']
+      ]
+    }]
   },
-  {
-    title: 'Mode daftar putih',
-    items: [
-      ['whitelistMode', 'Hanya situs yang diizinkan', 'Cocok untuk balita. Semua situs lain diblokir.'],
-      ['allowlist', 'Situs yang diizinkan (satu domain per baris)', '', 'list']
-    ]
-  }
+  { id: 'keamanan', icon: '🔒', label: 'Keamanan', lead: 'Kunci ekstensi dan password orang tua.' }
 ];
 const SECURITY = [
   ['lockExtensionsPage', 'Kunci halaman chrome://extensions', 'Anak tidak bisa mematikan ekstensi tanpa password.']
@@ -60,24 +95,84 @@ function renderItem([key, title, desc, kind = 'bool', options]) {
     wrap.className = 'toggle';
     wrap.innerHTML = `<div><div class="t"></div><div class="d"></div></div><select data-key="${key}" style="width:140px"></select>`;
     const sel = wrap.querySelector('select');
+    sel.setAttribute('aria-label', title);
     for (const [v, label] of options) sel.add(new Option(label, v));
   } else {
     wrap.className = 'field';
-    wrap.innerHTML = `<div class="t" style="font-weight:600;margin:10px 0 6px"></div><textarea data-key="${key}" data-list="1"></textarea><div class="d small muted"></div>`;
+    wrap.innerHTML = `<div class="t" style="font-weight:600;margin:4px 0 6px"></div><textarea data-key="${key}" data-list="1"></textarea><div class="d small muted"></div>`;
+    wrap.querySelector('textarea').setAttribute('aria-label', title);
   }
   wrap.querySelector('.t').textContent = title;
   wrap.querySelector('.d').textContent = desc;
   return wrap;
 }
 
-for (const s of SECTIONS) {
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.innerHTML = '<h2></h2>';
-  card.querySelector('h2').textContent = s.title;
-  s.items.forEach(i => card.appendChild(renderItem(i)));
-  $('sections').appendChild(card);
+// ---------- tab ----------
+const panels = $('panels');
+const before = panels.querySelector('[data-tab="keamanan"]');
+for (const tab of TABS) {
+  let panel = panels.querySelector(`[data-tab="${tab.id}"]`);
+  if (!panel) {
+    panel = document.createElement('section');
+    panel.className = 'panel';
+    panel.dataset.tab = tab.id;
+    for (const c of tab.cards) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<h2></h2>';
+      card.querySelector('h2').textContent = c.title;
+      c.items.forEach(i => card.appendChild(renderItem(i)));
+      panel.appendChild(card);
+    }
+    panels.insertBefore(panel, before);
+  }
+  const head = document.createElement('div');
+  head.innerHTML = '<h1></h1><p class="lead"></p>';
+  head.querySelector('h1').textContent = tab.label;
+  head.querySelector('p').textContent = tab.lead;
+  panel.prepend(...head.children);
+  panel.id = 'panel-' + tab.id;
+  panel.setAttribute('role', 'tabpanel');
+  panel.setAttribute('aria-labelledby', 'tab-' + tab.id);
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'tab';
+  btn.id = 'tab-' + tab.id;
+  btn.setAttribute('role', 'tab');
+  btn.setAttribute('aria-controls', panel.id);
+  btn.innerHTML = '<span class="ico" aria-hidden="true"></span><span></span>';
+  btn.firstElementChild.textContent = tab.icon;
+  btn.lastElementChild.textContent = tab.label;
+  btn.addEventListener('click', () => selectTab(tab.id));
+  $('tabs').appendChild(btn);
 }
+
+function selectTab(id) {
+  if (!TABS.some(t => t.id === id)) id = TABS[0].id;
+  for (const b of $('tabs').children) {
+    const on = b.id === 'tab-' + id;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  for (const p of panels.children) p.hidden = p.dataset.tab !== id;
+  history.replaceState(null, '', '#' + id);
+}
+
+// Panah atas/bawah/kiri/kanan berpindah tab.
+$('tabs').addEventListener('keydown', e => {
+  const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+  if (!(e.key in keys)) return;
+  e.preventDefault();
+  const btns = [...$('tabs').children];
+  const i = btns.findIndex(b => b.getAttribute('aria-selected') === 'true');
+  const next = btns[(i + keys[e.key] + btns.length) % btns.length];
+  selectTab(next.id.slice(4));
+  next.focus();
+});
+
+selectTab(location.hash.slice(1));
+
 SECURITY.forEach(i => $('securityToggles').appendChild(renderItem(i)));
 
 // ---------- isi & baca form ----------
@@ -115,7 +210,7 @@ document.querySelector('[data-key="childAge"]').addEventListener('input', update
 
 $('applyAge').addEventListener('click', () => {
   const s = read();
-  fill(settingsForAge(s.childAge, { childName: s.childName, keywords: s.keywords, customBlocklist: s.customBlocklist, allowlist: s.allowlist, ytChannels: s.ytChannels }));
+  fill(settingsForAge(s.childAge, { childName: s.childName, keywords: s.keywords, customBlocklist: s.customBlocklist, allowlist: s.allowlist, ytChannels: s.ytChannels, ytHiddenWords: s.ytHiddenWords }));
   $('saveMsg').textContent = 'Setelan umur diterapkan. Klik Simpan untuk memakai.';
 });
 
@@ -150,6 +245,11 @@ $('lockScreen').addEventListener('submit', async e => {
 });
 
 $('lockBtn').addEventListener('click', async () => { await send({ type: 'lockAdmin' }); refresh(); });
+
+// Penanda perubahan belum disimpan.
+const markDirty = () => { $('saveMsg').innerHTML = '<span class="dirty">● Ada perubahan yang belum disimpan</span>'; };
+$('panels').addEventListener('input', e => { if (e.target.dataset.key) markDirty(); });
+$('panels').addEventListener('change', e => { if (e.target.dataset.key) markDirty(); });
 
 $('settingsForm').addEventListener('submit', async e => {
   e.preventDefault();

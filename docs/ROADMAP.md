@@ -6,12 +6,12 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [x] v0.1.0 blokir dewasa/sosmed/judi/kata kunci URL, profil umur, waktu layar, password PBKDF2
 - [x] v0.1.0 guard chrome://extensions, izin sementara, policy macOS/Windows, docs privasi & CWS
 - [x] v0.2.0 blokir berdasarkan judul halaman (title bar)
+- [x] v0.3.0 YouTube: kata tersembunyi (sembunyikan video + blokir tonton), kata kunci juga sembunyikan video; opsi bertab
 - [x] graphify: graf di `graphify-out/` (lokal, di-.gitignore) + git hook rebuild otomatis + `graphify claude install`
 
 ## Belum
 - [ ] Cek mata selector YouTube (Shorts/komentar/mic) di Chrome nyata
 - [ ] Jadwal jam (mis. jam tidur/sekolah)
-- [ ] Sembunyikan item video YouTube yang judulnya mengandung kata kunci
 - [ ] Kata kunci: opsi batas kata (hindari "judi" ⊂ "judicial")
 - [ ] Log aktivitas lokal untuk orang tua
 

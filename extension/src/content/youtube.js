@@ -96,6 +96,62 @@
     }
   }
 
+  // ---------- kata tersembunyi: video yang judul/deskripsi/channel-nya memuat kata ini tidak ditampilkan ----------
+  const ITEM_SEL = [
+    'ytd-video-renderer', 'ytd-rich-item-renderer', 'ytd-compact-video-renderer', 'ytd-grid-video-renderer',
+    'ytd-playlist-renderer', 'ytd-radio-renderer', 'ytd-channel-renderer', 'ytd-reel-item-renderer',
+    'yt-lockup-view-model', 'ytm-video-with-context-renderer', 'ytm-compact-video-renderer',
+    'ytm-shorts-lockup-view-model', 'ytm-shorts-lockup-view-model-v2'
+  ].join(', ');
+  const norm = t => String(t || '').toLowerCase().replace(/[\s\-_+]+/g, ' ');
+
+  function hiddenWords(s) {
+    const words = [...(s.ytHiddenWords || []), ...(s.keywordFilter ? s.keywords || [] : [])];
+    return [...new Set(words.map(norm).filter(Boolean))];
+  }
+
+  function findWord(text, words) {
+    const t = norm(text);
+    return words.find(w => t.includes(w)) || '';
+  }
+
+  function itemText(item) {
+    const attrs = [...item.querySelectorAll('[title], [aria-label]')]
+      .map(el => el.getAttribute('title') || el.getAttribute('aria-label'));
+    return item.textContent + ' ' + attrs.join(' ');
+  }
+
+  function filterHiddenWords() {
+    const s = ks.settings;
+    if (!s) return;
+    const words = hiddenWords(s);
+    if (!words.length) return;
+
+    // Halaman tonton: video yang judulnya memuat kata tersembunyi diblokir.
+    if (location.pathname === '/watch') {
+      const h1 = document.querySelector('ytd-watch-metadata h1, ytm-slim-video-metadata-section-renderer h2');
+      const title = (h1 && h1.textContent.trim()) || document.title.replace(/ - YouTube$/, '');
+      const hit = findWord(title, words);
+      if (hit) {
+        for (const v of $$('video')) v.pause();
+        ks.blockTo('ythidden', hit);
+        return;
+      }
+    }
+
+    // Daftar video (beranda, pencarian, samping video, channel). YouTube memakai ulang elemen,
+    // jadi kunci pemeriksaan = tautan video di dalamnya.
+    for (const item of $$(ITEM_SEL)) {
+      const link = item.querySelector('a[href*="watch"], a[href^="/shorts/"], a[href^="/@"], a[href*="list="]');
+      // Panjang teks ikut jadi kunci: judul/deskripsi sering terisi setelah tautan.
+      const key = `${link ? link.getAttribute('href') : ''}|${item.textContent.length}`;
+      if (item.dataset.ksWord === key) continue;
+      item.dataset.ksWord = key;
+      if (findWord(itemText(item), words)) item.style.setProperty('display', 'none', 'important');
+      else if (!item.dataset.ksHidden && !item.dataset.ksChan) item.style.removeProperty('display');
+    }
+  }
+
   // ---------- loop ----------
   let scheduled = false;
   function run() {
@@ -104,6 +160,7 @@
       disableAutoplay();
       hideShortsByText();
       enforceChannelWhitelist();
+      filterHiddenWords();
     } catch (e) {
       console.debug('[Ruang Aman] youtube', e);
     }
@@ -116,9 +173,10 @@
 
   ks.onSettings(() => {
     // Pengaturan berubah: periksa ulang semua item.
-    for (const el of $$('[data-ks-chan], [data-ks-hidden]')) {
+    for (const el of $$('[data-ks-chan], [data-ks-hidden], [data-ks-word]')) {
       delete el.dataset.ksChan;
       delete el.dataset.ksHidden;
+      delete el.dataset.ksWord;
       el.style.removeProperty('display');
     }
     lastChecked = '';

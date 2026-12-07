@@ -9,7 +9,7 @@ semua data tetap di perangkat.
 | Video pendek | YouTube Shorts dialihkan ke video biasa dan raknya disembunyikan; TikTok diblokir; Reels Instagram/Facebook disembunyikan & diblokir |
 | Suara | Tombol pencarian suara disembunyikan (YouTube, Google, Bing, DDG); mikrofon diblokir untuk semua situs |
 | Penyaringan | SafeSearch dipaksa (Google, Bing, DDG, Yahoo); YouTube Restricted Mode via header resmi `YouTube-Restrict`; blokir situs dewasa, video chat acak, media sosial, kata kunci di alamat, pencarian, **dan judul halaman** (termasuk judi online), dan daftar blokir sendiri |
-| YouTube | Sembunyikan komentar/live chat, autoplay, rekomendasi, beranda; mode hanya channel pilihan |
+| YouTube | Kata tersembunyi (video yang memuatnya hilang dari beranda/pencarian/samping); sembunyikan komentar/live chat, autoplay, rekomendasi, beranda; mode hanya channel pilihan |
 | Umur | Profil balita / anak / praremaja / remaja dengan setelan bawaan berbeda; semua bisa diubah |
 | Waktu layar | Batas menit per hari untuk situs hiburan; orang tua bisa menambah waktu |
 | Orang tua | Password (PBKDF2), kunci halaman `chrome://extensions`, buka situs sementara dari halaman blokir, batas percobaan password |
