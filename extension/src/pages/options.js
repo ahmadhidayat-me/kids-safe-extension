@@ -60,10 +60,11 @@ const TABS = [
         ]
       },
       {
-        title: 'Channel pilihan',
+        title: 'Daftar channel',
+        id: 'channelCard',
         items: [
-          ['ytChannelWhitelist', 'Hanya channel pilihan orang tua', 'Video dari channel lain diblokir.'],
-          ['ytChannels', 'Channel yang diizinkan (@handle atau URL channel, satu per baris)', '', 'list']
+          ['ytChannelWhitelist', 'Mode whitelist', 'Tidak dicentang = mode blacklist.'],
+          ['ytChannels', 'Channel', 'Tulis @handle atau tempel URL channel, satu per baris. Contoh: @upinipin', 'list']
         ]
       }
     ]
@@ -119,6 +120,7 @@ for (const tab of TABS) {
     for (const c of tab.cards) {
       const card = document.createElement('div');
       card.className = 'card';
+      if (c.id) card.id = c.id;
       card.innerHTML = '<h2></h2>';
       card.querySelector('h2').textContent = c.title;
       c.items.forEach(i => card.appendChild(renderItem(i)));
@@ -173,6 +175,30 @@ $('tabs').addEventListener('keydown', e => {
 
 selectTab(location.hash.slice(1));
 
+// ---------- daftar channel: label & penjelasan mengikuti mode ----------
+const chToggle = document.querySelector('[data-key="ytChannelWhitelist"]');
+const chList = document.querySelector('[data-key="ytChannels"]');
+const chMode = document.createElement('div');
+chMode.className = 'msg';
+chMode.setAttribute('aria-live', 'polite');
+chList.closest('.field').before(chMode);
+
+function updateChannelMode() {
+  const white = chToggle.checked;
+  const n = chList.value.split('\n').filter(x => x.trim()).length;
+  chList.closest('.field').querySelector('.t').textContent = white
+    ? 'Channel yang DIIZINKAN (satu per baris)'
+    : 'Channel yang DIBLOKIR (satu per baris)';
+  chMode.className = 'msg ' + (white ? 'ok' : 'warn');
+  chMode.textContent = white
+    ? `✅ Mode WHITELIST: hanya ${n} channel di daftar yang boleh ditonton. Channel lain disembunyikan dan diblokir.` +
+      (n ? '' : ' Daftar masih kosong, jadi semua video YouTube terblokir.')
+    : `⛔ Mode BLACKLIST: ${n} channel di daftar disembunyikan dan diblokir. Channel lain boleh ditonton.` +
+      (n ? '' : ' Daftar masih kosong, jadi belum ada channel yang diblokir.');
+}
+chToggle.addEventListener('change', updateChannelMode);
+chList.addEventListener('input', updateChannelMode);
+
 SECURITY.forEach(i => $('securityToggles').appendChild(renderItem(i)));
 
 // ---------- isi & baca form ----------
@@ -187,6 +213,7 @@ function fill(s) {
     else el.value = v ?? '';
   }
   updateProfileLabel();
+  updateChannelMode();
 }
 
 function read() {

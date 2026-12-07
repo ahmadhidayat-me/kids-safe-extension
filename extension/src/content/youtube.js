@@ -37,7 +37,7 @@
     }
   }
 
-  // ---------- daftar putih channel ----------
+  // ---------- daftar channel (whitelist / blacklist) ----------
   function channelKeyFromHref(href) {
     if (!href) return '';
     const m = href.match(/\/(@[^/?#]+)|\/channel\/(UC[\w-]{22})/);
@@ -45,20 +45,23 @@
     return m[2] || decodeURIComponent(m[1]).toLowerCase();
   }
 
-  function allowedChannel(key, s) {
-    return Boolean(key) && s.ytChannels.some(c => c.toLowerCase() === key.toLowerCase());
-  }
+  // Whitelist: hanya channel di daftar yang boleh. Blacklist: channel di daftar diblokir.
+  const inList = (key, s) => Boolean(key) && s.ytChannels.some(c => c.toLowerCase() === key.toLowerCase());
+  const channelAllowed = (key, s) => (s.ytChannelWhitelist ? inList(key, s) : !inList(key, s));
+  const blockReason = s => (s.ytChannelWhitelist ? 'channel' : 'chblocked');
 
   let lastChecked = '';
-  function enforceChannelWhitelist() {
+  function enforceChannelList() {
     const s = ks.settings;
-    if (!s || !s.ytChannelWhitelist) return;
+    if (!s) return;
+    const whitelist = s.ytChannelWhitelist;
+    if (!whitelist && !s.ytChannels.length) return; // blacklist kosong: tidak ada yang diblokir
     const url = new URL(location.href);
 
     // Halaman channel.
     const pathKey = channelKeyFromHref(url.pathname);
     if (pathKey && /^\/(@|channel\/)/.test(url.pathname)) {
-      if (!allowedChannel(pathKey, s)) ks.blockTo('channel', pathKey);
+      if (!channelAllowed(pathKey, s)) ks.blockTo(blockReason(s), pathKey);
       return;
     }
 
@@ -66,32 +69,38 @@
     if (url.pathname === '/watch') {
       const vid = url.searchParams.get('v');
       const flexy = document.querySelector('ytd-watch-flexy');
-      if (flexy && flexy.getAttribute('video-id') !== vid) return;
-      const owner = document.querySelector(
+      const ready = !flexy || flexy.getAttribute('video-id') === vid;
+      const owner = ready && document.querySelector(
         'ytd-watch-metadata ytd-channel-name a, ytd-video-owner-renderer a.yt-simple-endpoint, ytm-slim-owner-renderer a'
       );
       const key = channelKeyFromHref(owner && owner.getAttribute('href'));
       if (!key) {
-        // Metadata belum muncul: jeda video agar tidak sempat ditonton.
-        for (const v of $$('video')) v.pause();
-        return;
-      }
-      if (lastChecked === vid + key) return;
-      lastChecked = vid + key;
-      if (!allowedChannel(key, s)) {
-        for (const v of $$('video')) v.pause();
-        ks.blockTo('channel', key);
+        // Mode whitelist: jeda video sampai channel diketahui agar tidak sempat ditonton.
+        if (whitelist) for (const v of $$('video')) v.pause();
+      } else if (lastChecked !== vid + key) {
+        lastChecked = vid + key;
+        if (!channelAllowed(key, s)) {
+          for (const v of $$('video')) v.pause();
+          ks.blockTo(blockReason(s), key);
+          return;
+        }
       }
     }
 
-    // Sembunyikan hasil pencarian / rekomendasi dari channel yang tidak diizinkan.
-    for (const item of $$('ytd-video-renderer, ytd-rich-item-renderer, ytd-compact-video-renderer, yt-lockup-view-model, ytd-channel-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer')) {
-      if (item.dataset.ksChan) continue;
+    // Sembunyikan video/channel di beranda, pencarian, dan daftar samping.
+    // YouTube memakai ulang elemen, jadi kunci pemeriksaan = tautan channel.
+    for (const item of $$('ytd-video-renderer, ytd-rich-item-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, yt-lockup-view-model, ytd-channel-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer')) {
       const link = item.querySelector('a[href^="/@"], a[href^="/channel/"]');
       if (!link) continue;
-      item.dataset.ksChan = '1';
-      if (!allowedChannel(channelKeyFromHref(link.getAttribute('href')), s)) {
+      const href = link.getAttribute('href');
+      if (item.dataset.ksChan === href) continue;
+      item.dataset.ksChan = href;
+      if (!channelAllowed(channelKeyFromHref(href), s)) {
+        item.dataset.ksChanHidden = '1';
         item.style.setProperty('display', 'none', 'important');
+      } else if (item.dataset.ksChanHidden) {
+        delete item.dataset.ksChanHidden;
+        item.style.removeProperty('display');
       }
     }
   }
@@ -148,7 +157,7 @@
       if (item.dataset.ksWord === key) continue;
       item.dataset.ksWord = key;
       if (findWord(itemText(item), words)) item.style.setProperty('display', 'none', 'important');
-      else if (!item.dataset.ksHidden && !item.dataset.ksChan) item.style.removeProperty('display');
+      else if (!item.dataset.ksHidden && !item.dataset.ksChanHidden) item.style.removeProperty('display');
     }
   }
 
@@ -159,7 +168,7 @@
     try {
       disableAutoplay();
       hideShortsByText();
-      enforceChannelWhitelist();
+      enforceChannelList();
       filterHiddenWords();
     } catch (e) {
       console.debug('[Ruang Aman] youtube', e);
@@ -175,6 +184,7 @@
     // Pengaturan berubah: periksa ulang semua item.
     for (const el of $$('[data-ks-chan], [data-ks-hidden], [data-ks-word]')) {
       delete el.dataset.ksChan;
+      delete el.dataset.ksChanHidden;
       delete el.dataset.ksHidden;
       delete el.dataset.ksWord;
       el.style.removeProperty('display');

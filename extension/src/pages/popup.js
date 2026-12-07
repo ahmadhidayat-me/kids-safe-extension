@@ -30,7 +30,9 @@ if (!st.hasPassword) {
     [s.blockAdult, 'Situs dewasa diblokir'],
     [s.blockSocial, 'Media sosial diblokir'],
     [s.whitelistMode, 'Hanya situs pilihan orang tua'],
-    [s.ytChannelWhitelist, 'Hanya channel YouTube pilihan']
+    [s.ytChannelWhitelist, 'Hanya channel YouTube pilihan'],
+    [!s.ytChannelWhitelist && s.ytChannels.length, `${s.ytChannels.length} channel YouTube diblokir`],
+    [s.ytHiddenWords.length, `${s.ytHiddenWords.length} kata disembunyikan di YouTube`]
   ];
   for (const [on, text] of items) {
     if (!on) continue;
