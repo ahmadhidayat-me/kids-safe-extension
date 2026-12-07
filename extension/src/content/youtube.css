@@ -84,3 +84,52 @@ html[data-ks~="home"] ytd-browse[page-subtype="home"]::before {
   font: 500 18px/1.5 Roboto, Arial, sans-serif;
   color: var(--yt-spec-text-secondary, #606060);
 }
+
+/* ---------- Iklan (beranda, pencarian, samping video, banner) ---------- */
+html[data-ks~="ads"] ytd-ad-slot-renderer,
+html[data-ks~="ads"] ytd-in-feed-ad-layout-renderer,
+html[data-ks~="ads"] ytd-ad-inline-playback-meta-block,
+html[data-ks~="ads"] ytd-promoted-sparkles-web-renderer,
+html[data-ks~="ads"] ytd-promoted-sparkles-text-search-renderer,
+html[data-ks~="ads"] ytd-promoted-video-renderer,
+html[data-ks~="ads"] ytd-compact-promoted-video-renderer,
+html[data-ks~="ads"] ytd-search-pyv-renderer,
+html[data-ks~="ads"] ytd-display-ad-renderer,
+html[data-ks~="ads"] ytd-banner-promo-renderer,
+html[data-ks~="ads"] ytd-statement-banner-renderer,
+html[data-ks~="ads"] ytd-primetime-promo-renderer,
+html[data-ks~="ads"] ytd-video-masthead-ad-v3-renderer,
+html[data-ks~="ads"] ytd-companion-slot-renderer,
+html[data-ks~="ads"] ytd-action-companion-ad-renderer,
+html[data-ks~="ads"] ytd-player-legacy-desktop-watch-ads-renderer,
+html[data-ks~="ads"] ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
+html[data-ks~="ads"] ytd-tvfilm-offer-module-renderer,
+html[data-ks~="ads"] ytd-merch-shelf-renderer,
+html[data-ks~="ads"] #masthead-ad,
+html[data-ks~="ads"] #player-ads,
+html[data-ks~="ads"] ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+html[data-ks~="ads"] ytd-rich-section-renderer:has(ytd-statement-banner-renderer),
+html[data-ks~="ads"] ytd-rich-section-renderer:has(ytd-ad-slot-renderer),
+html[data-ks~="ads"] ytd-item-section-renderer:has(> #contents > ytd-ad-slot-renderer:only-child),
+html[data-ks~="ads"] yt-lockup-view-model:has(ad-badge-view-model),
+html[data-ks~="ads"] ytd-rich-item-renderer:has(ad-badge-view-model),
+html[data-ks~="ads"] ytd-video-renderer:has(.badge-style-type-ad),
+/* m.youtube.com */
+html[data-ks~="ads"] ad-slot-renderer,
+html[data-ks~="ads"] ytm-promoted-sparkles-web-renderer,
+html[data-ks~="ads"] ytm-companion-ad-renderer,
+html[data-ks~="ads"] ytm-promoted-video-renderer {
+  display: none !important;
+}
+
+/* ---------- Tombol klik di atas iklan video (tombol "Lewati" tetap tampil) ---------- */
+html[data-ks~="ads"] .ytp-ad-visit-advertiser-button,
+html[data-ks~="ads"] .ytp-visit-advertiser-link,
+html[data-ks~="ads"] .ytp-ad-player-overlay-layout__player-card-container,
+html[data-ks~="ads"] .ytp-ad-overlay-container,
+html[data-ks~="ads"] .ytp-ad-image-overlay,
+html[data-ks~="ads"] .ytp-ad-action-interstitial,
+html[data-ks~="ads"] .ytp-flyout-cta,
+html[data-ks~="ads"] .ytp-ad-player-overlay-flyout-cta {
+  display: none !important;
+}

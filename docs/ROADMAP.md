@@ -9,6 +9,7 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [x] v0.3.0 YouTube: kata tersembunyi (sembunyikan video + blokir tonton), kata kunci juga sembunyikan video; opsi bertab
 - [x] v0.4.0 daftar channel YouTube: mode whitelist / blacklist (default blacklist)
 - [x] v0.5.0 filter bahasa video YouTube (chrome.i18n.detectLanguage; id ⊃ ms/jv/su; mode ketat opsional)
+- [x] v0.6.0 iklan: sembunyikan (YouTube & Google Search), blokir klik iklan, sembunyikan tombol CTA iklan video
 - [x] graphify: graf di `graphify-out/` (lokal, di-.gitignore) + git hook rebuild otomatis + `graphify claude install`
 
 ## Belum
@@ -20,5 +21,6 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [ ] Akurasi bahasa: judul Indonesia pendek sering 'tidak jelas' → mode ketat kurang berguna
 
 ## Ditunda
+- [~] Blokir iklan video (pre-roll) — sengaja tidak: dilawan YouTube, bukan fokus kontrol orang tua
 - [~] Publikasi Chrome Web Store — akun belum dibuat
 - [~] Paksa-pasang via policy (butuh ID Web Store)

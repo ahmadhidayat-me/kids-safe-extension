@@ -169,3 +169,13 @@ test('filter bahasa dinormalisasi', () => {
   assert.equal(s.ytLangFilter, true);
   assert.deepEqual(normalizeSettings({ ytLangs: [] }).ytLangs, []);
 });
+
+test('klik iklan diblokir, iklan di halaman lain tidak disentuh', () => {
+  const url = 'https://www.googleadservices.com/pagead/aclk?sa=L&ai=abc&adurl=https://allofapk.com/';
+  assert.match(evaluate(rules, url).url, /#ads\|https:\/\/www\.googleadservices\.com/);
+  assert.match(evaluate(rules, 'https://ad.doubleclick.net/ddm/clk/123').url, /#ads\|/);
+  assert.ok(!rules.some(r => r.action.type !== 'modifyHeaders' && matches(r, 'https://ad.doubleclick.net/ddm/ad/123', 'sub_frame')), 'iframe iklan tidak diblokir');
+  const off = buildRules({ settings: { ...anak, hideAds: false }, blockPageUrl: BLOCK });
+  assert.equal(evaluate(off, url).type, 'none');
+  assert.equal(settingsForAge(15).hideAds, true);
+});

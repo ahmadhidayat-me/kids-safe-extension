@@ -18,6 +18,7 @@ const REASONS = {
   channel: ['📺', 'Channel ini belum diizinkan', 'Minta orang tuamu menambahkan channel ini ke daftar.'],
   chblocked: ['⛔', 'Channel ini diblokir', 'Orang tuamu memblokir channel ini. Cari video dari channel lain, ya!'],
   ytlang: ['🌐', 'Bahasa video ini belum diizinkan', 'Orang tuamu memilih bahasa video yang boleh ditonton. Coba cari video dalam bahasa lain, ya!'],
+  ads: ['📢', 'Iklan diblokir', 'Iklan bisa membawa ke situs atau aplikasi yang tidak aman. Yuk kembali ke video!'],
   ythidden: ['🙅', 'Video ini disembunyikan', 'Judul video ini memuat kata yang dipilih orang tua untuk tidak ditampilkan.'],
   ext: ['🔒', 'Khusus orang tua', 'Halaman pengaturan ekstensi dikunci.']
 };

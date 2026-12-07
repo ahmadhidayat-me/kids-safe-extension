@@ -23,6 +23,7 @@
     if (s.hideHomeFeed || s.ytChannelWhitelist) f.push('home');
     if (s.hideSocialReels) f.push('reels');
     if (s.disableAutoplay) f.push('autoplay');
+    if (s.hideAds) f.push('ads');
     root.setAttribute('data-ks', f.join(' '));
   }
 

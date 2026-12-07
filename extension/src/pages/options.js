@@ -61,6 +61,7 @@ const TABS = [
       {
         title: 'Tampilan',
         items: [
+          ['hideAds', 'Sembunyikan iklan & blokir klik iklan', 'Iklan di beranda, pencarian, samping video, dan Google Search disembunyikan. Klik iklan diarahkan ke halaman blokir. Iklan video tetap diputar, tetapi tombol "Kunjungi situs" disembunyikan.'],
           ['youtubeRestrict', 'Mode Terbatas YouTube', '', 'select', [['strict', 'Ketat'], ['moderate', 'Sedang'], ['off', 'Mati']]],
           ['hideComments', 'Sembunyikan komentar & live chat', ''],
           ['disableAutoplay', 'Matikan autoplay', 'Video berikutnya tidak diputar otomatis.'],

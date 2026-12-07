@@ -11,3 +11,12 @@ html[data-ks~="mic"] #sb_form .mic_cont,
 html[data-ks~="mic"] #mic_cont_icon {
   display: none !important;
 }
+
+/* Google Search: blok iklan bersponsor. */
+html[data-ks~="ads"] #tads,
+html[data-ks~="ads"] #bottomads,
+html[data-ks~="ads"] #tvcap,
+html[data-ks~="ads"] .commercial-unit-desktop-top,
+html[data-ks~="ads"] .commercial-unit-desktop-rhs {
+  display: none !important;
+}

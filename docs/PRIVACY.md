@@ -14,7 +14,7 @@ Ruang Aman Anak **tidak mengumpulkan, mengirim, atau menjual data apa pun**.
 ## Alasan izin
 | Izin | Kegunaan |
 |---|---|
-| `declarativeNetRequest`, akses ke semua situs | Memblokir situs/kata kunci, memaksa SafeSearch, mengirim header Mode Terbatas YouTube |
+| `declarativeNetRequest`, akses ke semua situs | Memblokir situs/kata kunci dan klik iklan, memaksa SafeSearch, mengirim header Mode Terbatas YouTube |
 | `storage` | Menyimpan pengaturan di perangkat |
 | `tabs` | Mengunci halaman `chrome://extensions` dan mengarahkan ke halaman blokir |
 | `alarms` | Mengatur ulang waktu layar tiap hari dan mengakhiri izin sementara |

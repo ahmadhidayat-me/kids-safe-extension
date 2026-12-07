@@ -2,7 +2,7 @@
 // Fungsi murni (tanpa API chrome) supaya bisa dites dengan Node.
 
 import {
-  ADULT_DOMAINS, SOCIAL_DOMAINS, SHORT_VIDEO_DOMAINS, ENTERTAINMENT_DOMAINS
+  ADULT_DOMAINS, SOCIAL_DOMAINS, SHORT_VIDEO_DOMAINS, ENTERTAINMENT_DOMAINS, AD_CLICK_DOMAINS
 } from './defaults.js';
 
 export const PRIORITY = {
@@ -146,6 +146,14 @@ export function buildRules({ settings: s, blockPageUrl, unlocked = [], timeExcee
   if (s.blockAdult) blockDomains('adult', ADULT_DOMAINS, PRIORITY.site);
   if (s.blockSocial) blockDomains('social', SOCIAL_DOMAINS.filter(d => !unlocked.includes(d)), PRIORITY.site);
   blockDomains('site', s.customBlocklist, PRIORITY.site);
+
+  // 6b. Klik iklan: halaman lompatan iklan Google diarahkan ke halaman blokir.
+  // Hanya navigasi halaman (klik), bukan pemuatan iklan di halaman lain: ini bukan ad blocker.
+  if (s.hideAds) {
+    add(PRIORITY.site, toBlockPage('ads'), {
+      regexFilter: '^https?://.*', requestDomains: AD_CLICK_DOMAINS, resourceTypes: MAIN, ...exclude
+    });
+  }
 
   // 7. Waktu layar habis → situs hiburan diblokir sampai besok.
   if (timeExceeded) blockDomains('time', ENTERTAINMENT_DOMAINS, PRIORITY.time);

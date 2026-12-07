@@ -50,6 +50,9 @@ export const LANGUAGES = [
 ];
 export const DEFAULT_LANGS = ['id', 'en'];
 
+/** Domain lompatan klik iklan Google (YouTube & Google Search). Halaman utamanya diblokir jika hideAds aktif. */
+export const AD_CLICK_DOMAINS = ['googleadservices.com', 'doubleclick.net', 'googlesyndication.com'];
+
 /** Situs yang tetap bisa dibuka di "mode daftar putih" (profil balita). */
 export const DEFAULT_ALLOWLIST = [
   'youtubekids.com', 'youtube.com', 'pbskids.org', 'khanacademy.org',
@@ -109,7 +112,8 @@ const ALWAYS_ON = {
   blockMicrophone: true,
   blockAdult: true,
   keywordFilter: true,
-  lockExtensionsPage: true
+  lockExtensionsPage: true,
+  hideAds: true
 };
 
 export function settingsForAge(age, base = {}) {
@@ -147,7 +151,7 @@ const BOOL_KEYS = [
   'safeSearch', 'hideShorts', 'hideSocialReels', 'hideVoiceSearch', 'blockMicrophone',
   'blockAdult', 'blockSocial', 'keywordFilter', 'hideComments', 'disableAutoplay',
   'hideRecommendations', 'hideHomeFeed', 'whitelistMode', 'ytChannelWhitelist',
-  'lockExtensionsPage', 'ytLangFilter', 'ytLangStrict'
+  'lockExtensionsPage', 'ytLangFilter', 'ytLangStrict', 'hideAds'
 ];
 
 /** Bersihkan & validasi pengaturan dari halaman opsi sebelum disimpan. */
