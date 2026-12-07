@@ -18,6 +18,7 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [x] graphify: graf di `graphify-out/` (lokal, di-.gitignore) + git hook rebuild otomatis + `graphify claude install`
 
 ## Belum
+- [ ] Sembunyikan video AI: label YouTube "Altered or synthetic content" (blokir di halaman tonton) + daftar kata AI bawaan yang bisa diedit (AI, #ai, Sora, Veo, Kling, Dreamina, …; cocok kata utuh); nyala bawaan Balita/Anak
 - [ ] Uji iklan video asli (headless tidak dapat iklan; baru diuji simulasi): selektor tombol Lewati & kartu iklan
 - [ ] Cek mata selector YouTube (Shorts/komentar/mic) di Chrome nyata
 - [ ] Jadwal jam (mis. jam tidur/sekolah)
