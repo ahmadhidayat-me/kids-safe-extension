@@ -159,6 +159,26 @@ html[data-ks~="ads"] .ytp-ad-overlay-container,
 html[data-ks~="ads"] .ytp-ad-image-overlay,
 html[data-ks~="ads"] .ytp-ad-action-interstitial,
 html[data-ks~="ads"] .ytp-flyout-cta,
-html[data-ks~="ads"] .ytp-ad-player-overlay-flyout-cta {
+html[data-ks~="ads"] .ytp-ad-player-overlay-flyout-cta,
+html[data-ks~="ads"] .ytp-ad-player-overlay-layout__ad-info-container,
+html[data-ks~="ads"] .ytp-ad-avatar-lockup-card,
+html[data-ks~="ads"] .ytp-ad-button,
+html[data-ks~="ads"] #movie_player .video-ads a[href],
+html[data-ks~="ads"] #movie_player .video-ads button:not([class*="skip"]):not([id*="skip"]),
+html[data-ks~="ads"] .ytp-ad-player-overlay-layout > :not([class*="skip"]):not([class*="preview"]):not(:has([class*="skip"], [class*="preview"])) {
   display: none !important;
+}
+
+/* Gambar iklan video ditutup (suara dibisukan oleh youtube.js); tombol "Lewati" tetap di atas. */
+html[data-ks~="ads"] #movie_player.ad-showing .html5-video-container {
+  position: absolute !important; inset: 0 !important;
+}
+html[data-ks~="ads"] #movie_player.ad-showing video {
+  opacity: 0 !important;
+}
+html[data-ks~="ads"] #movie_player.ad-showing .html5-video-container::after {
+  content: "📺 Iklan sedang diputar tanpa gambar & suara. Video akan mulai sebentar lagi.";
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: flex-start; justify-content: center; padding: 22% 24px 24px; text-align: center;
+  background: #111; color: #fff; font: 500 18px/1.5 Roboto, Arial, sans-serif;
 }

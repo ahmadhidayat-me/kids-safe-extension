@@ -13,9 +13,11 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [x] v0.7.0 Beranda pilihan: feed YouTube diganti sapaan, sisa waktu, tombol topik, kartu channel pilihan
 - [x] v0.8.0 sembunyikan video pendek (durasi < batas, juga channel whitelist) + blokir di halaman tonton
 - [x] v0.9.0 channel favorit (whitelist) selalu ada + daftar blokir terpisah; beranda: rak video terbaru per channel (otomatis 12/8/4)
+- [x] v0.10.0 bahasa utama (paling atas di pencarian) + bahasa tambahan; iklan video: gambar ditutup, dibisukan, kartu/tautan hilang, Lewati otomatis
 - [x] graphify: graf di `graphify-out/` (lokal, di-.gitignore) + git hook rebuild otomatis + `graphify claude install`
 
 ## Belum
+- [ ] Uji iklan video asli (headless tidak dapat iklan; baru diuji simulasi): selektor tombol Lewati & kartu iklan
 - [ ] Cek mata selector YouTube (Shorts/komentar/mic) di Chrome nyata
 - [ ] Jadwal jam (mis. jam tidur/sekolah)
 - [ ] Kata kunci: opsi batas kata (hindari "judi" ⊂ "judicial")
@@ -24,6 +26,6 @@ Format: `[x]` selesai · `[ ]` belum · `[~]` ditunda — versi/alasan singkat.
 - [ ] Akurasi bahasa: judul Indonesia pendek sering 'tidak jelas' → mode ketat kurang berguna
 
 ## Ditunda
-- [~] Blokir iklan video (pre-roll) — sengaja tidak: dilawan YouTube, bukan fokus kontrol orang tua
+- [~] Blokir iklan video (pre-roll) — sengaja tidak (dilawan YouTube); sebagai gantinya ditutup + dibisukan + Lewati otomatis
 - [~] Publikasi Chrome Web Store — akun belum dibuat
 - [~] Paksa-pasang via policy (butuh ID Web Store)

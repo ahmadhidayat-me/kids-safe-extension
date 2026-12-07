@@ -162,12 +162,19 @@ test('kata tersembunyi YouTube dinormalisasi', () => {
 });
 
 test('filter bahasa dinormalisasi', () => {
-  assert.deepEqual(defaultSettings().ytLangs, ['id', 'en']);
+  assert.equal(defaultSettings().ytPrimaryLang, 'id');
+  assert.deepEqual(defaultSettings().ytLangs, ['en']);
   assert.equal(defaultSettings().ytLangFilter, false);
+  // Migrasi ≤ v0.9: Indonesia jadi bahasa utama, sisanya bahasa tambahan.
   const s = normalizeSettings({ ytLangs: ['ID', 'zh-Hant', 'en', 'x', 'english', 'en'], ytLangFilter: 1 });
-  assert.deepEqual(s.ytLangs, ['id', 'zh', 'en']);
+  assert.equal(s.ytPrimaryLang, 'id');
+  assert.deepEqual(s.ytLangs, ['zh', 'en']);
   assert.equal(s.ytLangFilter, true);
+  assert.equal(normalizeSettings({ ytLangs: ['ja', 'en'] }).ytPrimaryLang, 'ja');
   assert.deepEqual(normalizeSettings({ ytLangs: [] }).ytLangs, []);
+  // Bahasa utama tidak diulang di daftar tambahan; kode aneh = tidak ada.
+  assert.deepEqual(normalizeSettings({ ytPrimaryLang: 'EN-us', ytLangs: ['en', 'id'] }).ytLangs, ['id']);
+  assert.equal(normalizeSettings({ ytPrimaryLang: 'bahasa' }).ytPrimaryLang, '');
 });
 
 test('klik iklan diblokir, iklan di halaman lain tidak disentuh', () => {

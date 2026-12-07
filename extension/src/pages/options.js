@@ -53,15 +53,16 @@ const TABS = [
         title: 'Bahasa video',
         id: 'langCard',
         items: [
-          ['ytLangFilter', 'Hanya tampilkan video dalam bahasa terpilih', 'Bahasa ditebak dari judul (dan awal deskripsi di halaman tonton) oleh pendeteksi bahasa bawaan Chrome.'],
-          ['ytLangs', 'Bahasa yang boleh tampil', 'Memilih Indonesia otomatis ikut menerima Melayu, Jawa, dan Sunda, karena judul Indonesia sering terdeteksi sebagai bahasa itu.', 'langs'],
+          ['ytPrimaryLang', 'Bahasa utama', 'Di hasil pencarian, video berbahasa ini ditaruh paling atas. Bahasa utama selalu boleh tampil.', 'select', [['', 'Tidak ada'], ...LANGUAGES]],
+          ['ytLangFilter', 'Hanya tampilkan video dalam bahasa utama & tambahan', 'Bahasa ditebak dari judul (dan awal deskripsi di halaman tonton) oleh pendeteksi bahasa bawaan Chrome.'],
+          ['ytLangs', 'Bahasa tambahan yang boleh tampil', 'Filter tambahan selain bahasa utama. Indonesia otomatis ikut menerima Melayu, Jawa, dan Sunda, karena judul Indonesia sering terdeteksi sebagai bahasa itu.', 'langs'],
           ['ytLangStrict', 'Ketat: sembunyikan juga video yang bahasanya tidak jelas', 'Hati-hati: judul pendek, nama, dan banyak judul Indonesia tidak bisa ditebak dengan yakin, sehingga opsi ini ikut menyembunyikan banyak video yang sebenarnya boleh. Tanpa opsi ini, video seperti itu tetap tampil.']
         ]
       },
       {
         title: 'Tampilan',
         items: [
-          ['hideAds', 'Sembunyikan iklan & blokir klik iklan', 'Iklan di beranda, pencarian, samping video, dan Google Search disembunyikan. Klik iklan diarahkan ke halaman blokir. Iklan video tetap diputar, tetapi tombol "Kunjungi situs" disembunyikan.'],
+          ['hideAds', 'Sembunyikan iklan & blokir klik iklan', 'Iklan di beranda, pencarian, samping video, dan Google Search disembunyikan; klik iklan diarahkan ke halaman blokir. Iklan video tetap diputar, tetapi gambarnya ditutup, suaranya dibisukan, kartu & tautan iklan disembunyikan, dan tombol "Lewati" ditekan otomatis begitu tersedia.'],
           ['ytMinSeconds', 'Sembunyikan video pendek', 'Video biasa yang durasinya di bawah batas ini (mirip Shorts) disembunyikan dari daftar dan diblokir saat dibuka, termasuk dari channel whitelist.', 'select', [['0', 'Mati'], ['60', '< 1 menit'], ['90', '< 1½ menit'], ['120', '< 2 menit'], ['180', '< 3 menit']]],
           ['youtubeRestrict', 'Mode Terbatas YouTube', '', 'select', [['strict', 'Ketat'], ['moderate', 'Sedang'], ['off', 'Mati']]],
           ['hideComments', 'Sembunyikan komentar & live chat', ''],
@@ -241,20 +242,32 @@ const langInfo = document.createElement('div');
 langInfo.setAttribute('aria-live', 'polite');
 document.querySelector('#langCard .langs').closest('.field').before(langInfo);
 
+const langPrimary = document.querySelector('[data-key="ytPrimaryLang"]');
+let forcedLang = '';
 function updateLangInfo() {
+  // Bahasa utama tampil tercentang & terkunci di daftar tambahan.
+  const p = langPrimary.value;
+  for (const cb of document.querySelectorAll('[data-lang-of="ytLangs"]')) {
+    if (cb.value === forcedLang && cb.value !== p) cb.checked = false;
+    cb.disabled = cb.value === p;
+    if (cb.value === p) cb.checked = true;
+  }
+  forcedLang = p;
+  const nameOf = c => (LANGUAGES.find(l => l[0] === c) || [c, c])[1];
   const names = [...document.querySelectorAll('[data-lang-of]:checked')].map(cb => cb.nextElementSibling.textContent);
+  const head = p ? `⭐ Bahasa utama: ${nameOf(p)} (paling atas di hasil pencarian). ` : '';
   if (!langToggle.checked) {
     langInfo.className = 'msg';
     langInfo.style.background = '#eef1f3';
-    langInfo.textContent = 'Filter bahasa mati: video semua bahasa tampil.';
+    langInfo.textContent = head + 'Filter bahasa mati: video semua bahasa tampil.';
   } else if (!names.length) {
     langInfo.className = 'msg err';
     langInfo.style.background = '';
-    langInfo.textContent = '⚠️ Belum ada bahasa yang dicentang: semua video akan disembunyikan.';
+    langInfo.textContent = '⚠️ Belum ada bahasa yang dipilih: semua video akan disembunyikan.';
   } else {
     langInfo.className = 'msg ok';
     langInfo.style.background = '';
-    langInfo.textContent = `🌐 Hanya video berbahasa ${names.join(', ')} yang tampil.` +
+    langInfo.textContent = head + `🌐 Hanya video berbahasa ${names.join(', ')} yang tampil.` +
       (langStrict.checked ? ' Video yang bahasanya tidak jelas ikut disembunyikan.' : ' Video yang bahasanya tidak jelas tetap tampil.');
   }
 }
@@ -323,7 +336,7 @@ document.querySelector('[data-key="childAge"]').addEventListener('input', update
 
 $('applyAge').addEventListener('click', () => {
   const s = read();
-  fill(settingsForAge(s.childAge, { childName: s.childName, keywords: s.keywords, customBlocklist: s.customBlocklist, allowlist: s.allowlist, ytAllowedChannels: s.ytAllowedChannels, ytBlockedChannels: s.ytBlockedChannels, ytHomeVideosPerChannel: s.ytHomeVideosPerChannel, ytHiddenWords: s.ytHiddenWords, ytLangFilter: s.ytLangFilter, ytLangStrict: s.ytLangStrict, ytLangs: s.ytLangs, ytHomeTopics: s.ytHomeTopics }));
+  fill(settingsForAge(s.childAge, { childName: s.childName, keywords: s.keywords, customBlocklist: s.customBlocklist, allowlist: s.allowlist, ytAllowedChannels: s.ytAllowedChannels, ytBlockedChannels: s.ytBlockedChannels, ytHomeVideosPerChannel: s.ytHomeVideosPerChannel, ytHiddenWords: s.ytHiddenWords, ytLangFilter: s.ytLangFilter, ytLangStrict: s.ytLangStrict, ytLangs: s.ytLangs, ytPrimaryLang: s.ytPrimaryLang, ytHomeTopics: s.ytHomeTopics }));
   $('saveMsg').textContent = 'Setelan umur diterapkan. Klik Simpan untuk memakai.';
 });
 

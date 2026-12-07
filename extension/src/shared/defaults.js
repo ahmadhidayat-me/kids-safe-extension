@@ -48,7 +48,8 @@ export const LANGUAGES = [
   ['es', 'Spanyol'], ['pt', 'Portugis'], ['fr', 'Prancis'], ['de', 'Jerman'], ['ru', 'Rusia'],
   ['th', 'Thai'], ['vi', 'Vietnam'], ['tl', 'Tagalog'], ['tr', 'Turki']
 ];
-export const DEFAULT_LANGS = ['id', 'en'];
+export const DEFAULT_PRIMARY_LANG = 'id';
+export const DEFAULT_LANGS = ['en']; // bahasa tambahan selain bahasa utama
 
 /** Tombol topik di beranda pilihan YouTube. Kata pencarian = teks tanpa emoji di depan. */
 export const DEFAULT_HOME_TOPICS = [
@@ -150,6 +151,7 @@ export function defaultSettings() {
     ytHiddenWords: [],
     ytLangFilter: false,
     ytLangStrict: false,
+    ytPrimaryLang: DEFAULT_PRIMARY_LANG,
     ytLangs: [...DEFAULT_LANGS],
     ytMinSeconds: 0,
     ytHomeTopics: [...DEFAULT_HOME_TOPICS],
@@ -179,7 +181,12 @@ export function normalizeSettings(input) {
   s.keywords = normalizeWords(s.keywords);
   s.ytHiddenWords = normalizeWords(s.ytHiddenWords);
   s.ytHomeTopics = uniq(toList(s.ytHomeTopics).map(t => t.replace(/\s+/g, ' ').trim()).filter(t => t.length >= 2 && t.length <= 60)).slice(0, 30);
-  s.ytLangs = uniq(toList(s.ytLangs).map(c => c.trim().toLowerCase().split(/[-_]/)[0]).filter(c => /^[a-z]{2,3}$/.test(c))).slice(0, 50);
+  const langCode = c => String(c || '').trim().toLowerCase().split(/[-_]/)[0];
+  s.ytLangs = uniq(toList(s.ytLangs).map(langCode).filter(c => /^[a-z]{2,3}$/.test(c))).slice(0, 50);
+  // Migrasi ≤ v0.9 (belum ada bahasa utama): Indonesia bila dipilih, jika tidak bahasa pertama.
+  if (input && !('ytPrimaryLang' in input) && 'ytLangs' in input) s.ytPrimaryLang = s.ytLangs.includes('id') ? 'id' : (s.ytLangs[0] || '');
+  s.ytPrimaryLang = /^[a-z]{2,3}$/.test(langCode(s.ytPrimaryLang)) ? langCode(s.ytPrimaryLang) : '';
+  s.ytLangs = s.ytLangs.filter(c => c !== s.ytPrimaryLang);
   s.customBlocklist = uniq(toList(s.customBlocklist).map(normalizeDomain).filter(Boolean)).slice(0, 500);
   s.allowlist = uniq(toList(s.allowlist).map(normalizeDomain).filter(Boolean)).slice(0, 500);
   // Migrasi ≤ v0.8: satu daftar `ytChannels` (artinya tergantung mode) + `ytRecommendedChannels`.

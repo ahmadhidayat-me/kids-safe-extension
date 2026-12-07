@@ -33,8 +33,9 @@ if (!st.hasPassword) {
     [s.ytChannelWhitelist, `Hanya ${s.ytAllowedChannels.length} channel YouTube favorit`],
     [!s.ytChannelWhitelist && s.ytAllowedChannels.length, `${s.ytAllowedChannels.length} channel favorit di beranda YouTube`],
     [s.ytBlockedChannels.length, `${s.ytBlockedChannels.length} channel YouTube diblokir`],
-    [s.hideAds, 'Iklan disembunyikan & klik iklan diblokir'],
-    [s.ytLangFilter, `Bahasa YouTube: ${s.ytLangs.join(', ') || '(belum dipilih)'}`],
+    [s.hideAds, 'Iklan disembunyikan, iklan video ditutup & dilewati otomatis'],
+    [s.ytPrimaryLang, `Bahasa utama YouTube: ${s.ytPrimaryLang} (paling atas di pencarian)`],
+    [s.ytLangFilter, `Bahasa YouTube: ${[s.ytPrimaryLang, ...s.ytLangs].filter(Boolean).join(', ') || '(belum dipilih)'}`],
     [s.ytMinSeconds > 0, `Video YouTube di bawah ${s.ytMinSeconds} detik disembunyikan`],
     [s.ytHiddenWords.length, `${s.ytHiddenWords.length} kata disembunyikan di YouTube`]
   ];

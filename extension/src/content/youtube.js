@@ -188,11 +188,12 @@
 
   // Bahasa yang sering tertukar oleh pendeteksi: memilih Indonesia ikut menerima Melayu, Jawa, Sunda.
   const LANG_FAMILY = { id: ['ms', 'jv', 'su'], ms: ['id'], zh: ['ja'], ja: ['zh'] };
-  function allowedSet(s) {
-    const set = new Set(s.ytLangs);
-    for (const c of s.ytLangs) (LANG_FAMILY[c] || []).forEach(x => set.add(x));
+  function familySet(codes) {
+    const set = new Set(codes.filter(Boolean));
+    for (const c of [...set]) (LANG_FAMILY[c] || []).forEach(x => set.add(x));
     return set;
   }
+  const allowedSet = s => familySet([s.ytPrimaryLang, ...s.ytLangs]);
 
   // Bahasa utama yang ditebak dengan baik (sama dengan pilihan di pengaturan). Tebakan di luar daftar
   // ini (mis. Basque, Samoa, Hausa untuk judul Indonesia) hampir selalu salah, jadi dianggap tidak jelas.
@@ -213,13 +214,35 @@
     return title.trim() + (snip ? '. ' + snip.textContent.trim().slice(0, 200) : '');
   }
 
+  // 0 = bahasa utama, 1 = tidak jelas (sering judul pendek berbahasa utama), 2 = bahasa lain.
+  function langRank(res, primary) {
+    if (res.langs.some(c => primary.has(c))) return 0;
+    return res.confident && KNOWN_LANGS.has(res.code) ? 2 : 1;
+  }
+  // Urutkan lewat CSS `order` (tanpa memindah elemen milik YouTube), per kelompok hasil pencarian.
+  function rankItem(item, rank) {
+    const box = item.parentElement;
+    if (rank == null) { item.style.removeProperty('order'); return; }
+    if (box && !box.dataset.ksRank) {
+      box.dataset.ksRank = '1';
+      box.style.setProperty('display', 'flex', 'important');
+      box.style.setProperty('flex-direction', 'column');
+    }
+    item.style.order = String(rank);
+  }
+
   let lastLangChecked = '';
   function filterLanguage() {
     const s = ks.settings;
-    if (!s || !s.ytLangFilter) return;
+    if (!s) return;
+    // Bahasa utama: di hasil pencarian, video berbahasa utama ditaruh paling atas.
+    const rankSearch = Boolean(s.ytPrimaryLang) && location.pathname === '/results';
+    if (!s.ytLangFilter && !rankSearch) return;
+    const sig = JSON.stringify([s.ytLangFilter, s.ytLangStrict, s.ytPrimaryLang, s.ytLangs, rankSearch]) + '|';
+    const primary = familySet([s.ytPrimaryLang]);
 
     // Halaman tonton: judul + awal deskripsi.
-    if (location.pathname === '/watch') {
+    if (s.ytLangFilter && location.pathname === '/watch') {
       const vid = new URL(location.href).searchParams.get('v');
       const flexy = document.querySelector('ytd-watch-flexy');
       const h1 = document.querySelector('ytd-watch-metadata h1, ytm-slim-video-metadata-section-renderer h2');
@@ -240,12 +263,14 @@
     for (const item of $$(ITEM_SEL)) {
       const title = itemTitle(item);
       if (!title) continue;
-      if (item.dataset.ksLang === title) continue;
-      item.dataset.ksLang = title;
+      const key = sig + title;
+      if (item.dataset.ksLang === key) continue;
+      item.dataset.ksLang = key;
       detectLang(title).then(res => {
-        if (item.dataset.ksLang !== title) return; // elemen sudah dipakai ulang untuk video lain
+        if (item.dataset.ksLang !== key) return; // elemen sudah dipakai ulang untuk video lain
         item.dataset.ksLangCode = `${res.langs.join('+') || 'und'}${res.confident ? '' : '?'}`;
-        setHidden(item, 'ksLangHidden', !langAllowed(res, s));
+        setHidden(item, 'ksLangHidden', s.ytLangFilter && !langAllowed(res, s));
+        rankItem(item, rankSearch ? langRank(res, primary) : null);
       });
     }
   }
@@ -294,6 +319,32 @@
       setHidden(item, 'ksDurHidden', min > 0 && itemSeconds(item) < min);
     }
   }
+
+  // ---------- iklan video: bisukan, tutup gambarnya, dan tekan "Lewati" begitu bisa ----------
+  // Iklan tetap diputar (bukan pemblokir iklan); anak hanya tidak melihat/mendengar isinya.
+  const SKIP_SEL = '.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button-slot button, button[id^="skip-button"]';
+  let adMuted = false, lastSkip = 0;
+  function handleVideoAds() {
+    const s = ks.settings;
+    const player = document.querySelector('#movie_player');
+    const video = player && player.querySelector('video');
+    if (!s || !s.hideAds || !video) return;
+    if (player.classList.contains('ad-showing')) {
+      if (!video.muted) { video.muted = true; adMuted = true; }
+      for (const btn of player.querySelectorAll(SKIP_SEL)) {
+        const st = getComputedStyle(btn);
+        if (btn.offsetParent !== null && st.visibility !== "hidden" && st.opacity !== "0" && Date.now() - lastSkip > 1000) {
+          lastSkip = Date.now();
+          btn.click();
+          break;
+        }
+      }
+    } else if (adMuted) {
+      video.muted = false;
+      adMuted = false;
+    }
+  }
+  setInterval(() => { if (adMuted || document.querySelector('#movie_player.ad-showing')) handleVideoAds(); }, 400);
 
   // ---------- beranda pilihan: ganti feed beranda dengan topik & channel pilihan orang tua ----------
   const topicQuery = t => t.replace(/^[^\p{L}\p{N}]+/u, '').trim();
@@ -508,6 +559,7 @@
       filterHiddenWords();
       filterLanguage();
       filterDuration();
+      handleVideoAds();
       customHome();
     } catch (e) {
       console.debug('[Ruang Aman] youtube', e);
