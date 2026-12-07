@@ -5,7 +5,7 @@ import {
   defaultSettings, normalizeSettings, normalizeDomain, normalizeChannel, hostMatches,
   ADULT_DOMAINS, SOCIAL_DOMAINS, SHORT_VIDEO_DOMAINS, ENTERTAINMENT_DOMAINS
 } from '../shared/defaults.js';
-import { buildRules, keywordPattern } from '../shared/rules.js';
+import { buildRules, findKeyword } from '../shared/rules.js';
 import { hashPassword, verifyPassword, validateNewPassword } from '../shared/crypto.js';
 
 const BLOCK_PAGE = chrome.runtime.getURL('src/pages/blocked.html');
@@ -129,12 +129,18 @@ async function checkUrl(rawUrl) {
   }
   if (s.blockSocial && hostMatches(host, SOCIAL_DOMAINS)) return { block: 'social' };
   if (hostMatches(host, s.customBlocklist)) return { block: 'site' };
-  if (s.keywordFilter && s.keywords.length) {
-    let text = rawUrl.toLowerCase();
-    try { text = decodeURIComponent(text.replace(/\+/g, ' ')); } catch { /* biarkan apa adanya */ }
-    if (s.keywords.some(kw => new RegExp(keywordPattern(kw), 'i').test(text))) return { block: 'keyword' };
-  }
+  if (s.keywordFilter && findKeyword(rawUrl, s.keywords)) return { block: 'keyword' };
   return null;
+}
+
+// Judul halaman (title bar) yang mengandung kata kunci terlarang juga diblokir.
+async function checkTitle(rawUrl, title) {
+  let host = '';
+  try { host = new URL(rawUrl).hostname; } catch { return null; }
+  const { settings: s, unlocks } = await getLocal();
+  if (!s.keywordFilter || !title || isUnlocked(host, unlocks)) return null;
+  const kw = findKeyword(title, s.keywords);
+  return kw ? { block: 'keyword', keyword: kw } : null;
 }
 
 // ---------- waktu layar ----------
@@ -264,11 +270,12 @@ const handlers = {
   },
 
   checkUrl: ({ url }) => checkUrl(url),
+  checkTitle: ({ url, title }) => checkTitle(url, String(title || '').slice(0, 500)),
   heartbeat: ({ url, seconds }) => heartbeat(url, seconds)
 };
 
 // Pesan yang boleh dikirim dari content script (halaman web). Sisanya hanya dari halaman ekstensi.
-const CONTENT_ALLOWED = new Set(['checkUrl', 'heartbeat', 'getStatus']);
+const CONTENT_ALLOWED = new Set(['checkUrl', 'checkTitle', 'heartbeat', 'getStatus']);
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const handler = msg && Object.hasOwn(handlers, msg.type) ? handlers[msg.type] : null;

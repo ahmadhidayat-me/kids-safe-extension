@@ -11,7 +11,7 @@ const REASONS = {
   adult: ['🙈', 'Situs ini bukan untuk anak-anak', 'Yuk cari hal lain yang seru dan aman.'],
   social: ['📵', 'Media sosial belum diizinkan', 'Media sosial dibuka nanti kalau sudah cukup umur atau diizinkan orang tua.'],
   shorts: ['🎬', 'Video pendek dimatikan', 'Shorts, Reels, dan TikTok bikin susah berhenti menggulir. Coba tonton video biasa atau lakukan hal lain.'],
-  keyword: ['🔍', 'Kata ini tidak bisa dicari', 'Pencarian atau halaman ini mengandung kata yang tidak pantas.'],
+  keyword: ['🔍', 'Kata ini tidak bisa dicari', 'Pencarian, alamat, atau judul halaman ini mengandung kata yang tidak pantas.'],
   site: ['🚧', 'Situs ini diblokir', 'Orang tuamu memblokir situs ini.'],
   notallowed: ['🧸', 'Belum ada di daftar', 'Kamu hanya bisa membuka situs yang dipilih orang tua. Minta izin dulu, ya!'],
   time: ['⏰', 'Waktu hiburan hari ini habis', 'Saatnya istirahat mata, bermain di luar, atau membaca buku. Sampai besok!'],

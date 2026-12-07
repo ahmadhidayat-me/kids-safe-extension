@@ -143,3 +143,14 @@ test('profil umur', () => {
   }
   assert.deepEqual(Object.keys(defaultSettings()).sort(), Object.keys(normalizeSettings({})).sort());
 });
+
+test('kata kunci di judul halaman', async () => {
+  const { findKeyword } = await import('../extension/src/shared/rules.js');
+  const kws = settingsForAge(8).keywords;
+  assert.equal(findKeyword('BOKEP Terbaru - Situs X', kws), 'bokep');
+  assert.equal(findKeyword('Daftar Slot  Gacor hari ini', kws), 'slot gacor');
+  assert.equal(findKeyword('Situs-Slot resmi', kws), 'situs slot');
+  assert.equal(findKeyword('Belajar Matematika Kelas 3 - YouTube', kws), '');
+  assert.equal(findKeyword('Diskon 100% hari ini', kws), '', 'tanda % tidak membuat error');
+  assert.equal(findKeyword('https://x.com/?q=slot%20gacor', kws), 'slot gacor');
+});

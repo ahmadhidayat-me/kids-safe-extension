@@ -30,6 +30,7 @@
     if (!s) return;
     settings = s;
     applyFlags(s);
+    lastTitle = ''; // daftar kata kunci bisa berubah: periksa ulang judul
     listeners.forEach(fn => fn(s));
   }
 
@@ -48,8 +49,32 @@
     if (r.redirect) location.replace(r.redirect);
     else if (r.block) blockTo(r.block);
   }
+  // Pemeriksaan judul halaman (title bar) terhadap daftar kata kunci.
+  let lastTitle = '';
+  let titleObserved = null;
+  async function checkTitle() {
+    const title = document.title;
+    if (!title || title === lastTitle) return;
+    lastTitle = title;
+    if (settings && !settings.keywordFilter) return;
+    const r = await send({ type: 'checkTitle', url: location.href, title });
+    if (r && r.block && document.title === title) {
+      for (const v of document.querySelectorAll('video, audio')) v.pause();
+      blockTo(r.block);
+    }
+  }
+  function watchTitle() {
+    const el = document.querySelector('title');
+    if (el && el !== titleObserved) {
+      titleObserved = el;
+      new MutationObserver(checkTitle).observe(el, { childList: true, characterData: true, subtree: true });
+    }
+    checkTitle();
+  }
+
   checkUrl();
-  setInterval(checkUrl, 800);
+  setInterval(() => { checkUrl(); watchTitle(); }, 800);
+  document.addEventListener('DOMContentLoaded', watchTitle);
 
   // Waktu layar: hitung saat tab terlihat dan (sedang difokus atau ada video berputar).
   const BEAT = 15;

@@ -37,6 +37,16 @@ export function keywordPattern(kw) {
 }
 
 /**
+ * Kembalikan kata kunci pertama yang ada di teks (URL atau judul halaman), atau ''.
+ * URL di-decode dulu supaya "slot+gacor" / "slot%20gacor" tetap terdeteksi.
+ */
+export function findKeyword(text, keywords) {
+  let t = String(text || '').toLowerCase();
+  try { t = decodeURIComponent(t.replace(/\+/g, ' ')); } catch { /* biarkan apa adanya */ }
+  return keywords.find(kw => new RegExp(keywordPattern(kw), 'i').test(t)) || '';
+}
+
+/**
  * @param {object} p
  * @param {object} p.settings     pengaturan yang sudah dinormalisasi
  * @param {string} p.blockPageUrl URL penuh halaman blokir (chrome-extension://…/blocked.html)

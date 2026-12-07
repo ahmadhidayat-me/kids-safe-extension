@@ -21,8 +21,8 @@ const SECTIONS = [
       ['youtubeRestrict', 'Mode Terbatas YouTube', '', 'select', [['strict', 'Ketat'], ['moderate', 'Sedang'], ['off', 'Mati']]],
       ['blockAdult', 'Blokir situs dewasa & video chat acak', ''],
       ['blockSocial', 'Blokir media sosial', 'Instagram, Facebook, X, Snapchat, Discord, Reddit, dll.'],
-      ['keywordFilter', 'Blokir kata kunci terlarang', 'Berlaku untuk alamat situs dan kata pencarian.'],
-      ['keywords', 'Daftar kata kunci (satu per baris)', '', 'list'],
+      ['keywordFilter', 'Blokir kata kunci terlarang', 'Berlaku untuk alamat situs, kata pencarian, dan judul halaman (title bar).'],
+      ['keywords', 'Daftar kata kunci (satu per baris)', 'Halaman diblokir jika alamat atau judulnya mengandung salah satu kata ini.', 'list'],
       ['customBlocklist', 'Situs tambahan yang diblokir (satu domain per baris)', 'mis. contoh.com', 'list']
     ]
   },
