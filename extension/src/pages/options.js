@@ -1,4 +1,4 @@
-import { profileForAge, settingsForAge, LANGUAGES } from '../shared/defaults.js';
+import { profileForAge, settingsForAge, LANGUAGES, DEFAULT_YT_CHANNELS, DEFAULT_YT_HIDDEN_WORDS } from '../shared/defaults.js';
 
 const $ = id => document.getElementById(id);
 const send = msg => chrome.runtime.sendMessage(msg);
@@ -289,6 +289,25 @@ function updateHomeInfo() {
 }
 homeToggle.addEventListener('change', updateHomeInfo);
 chToggle.addEventListener('change', updateHomeInfo);
+
+// ---------- tombol "Tambahkan daftar bawaan" (berguna bagi pengguna versi lama) ----------
+for (const [key, list] of [['ytAllowedChannels', DEFAULT_YT_CHANNELS], ['ytHiddenWords', DEFAULT_YT_HIDDEN_WORDS]]) {
+  const ta = document.querySelector(`[data-key="${key}"]`);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn secondary small';
+  btn.style.marginTop = '6px';
+  btn.textContent = `＋ Tambahkan daftar bawaan (${list.length})`;
+  btn.addEventListener('click', () => {
+    const have = ta.value.split('\n').map(x => x.trim()).filter(Boolean);
+    const lower = new Set(have.map(x => x.toLowerCase()));
+    const add = list.filter(x => !lower.has(x.toLowerCase()));
+    ta.value = [...have, ...add].join('\n');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    btn.textContent = add.length ? `✓ ${add.length} ditambahkan — jangan lupa simpan` : '✓ Semua sudah ada';
+  });
+  ta.after(btn);
+}
 
 SECURITY.forEach(i => $('securityToggles').appendChild(renderItem(i)));
 

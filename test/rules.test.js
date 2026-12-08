@@ -158,7 +158,10 @@ test('kata kunci di judul halaman', async () => {
 test('kata tersembunyi YouTube dinormalisasi', () => {
   const s = normalizeSettings({ ytHiddenWords: 'Anomali\n anomaly \nab\nanomaly' });
   assert.deepEqual(s.ytHiddenWords, ['anomali', 'anomaly']);
-  assert.deepEqual(defaultSettings().ytHiddenWords, []);
+  assert.ok(defaultSettings().ytHiddenWords.includes('anomali') && defaultSettings().ytHiddenWords.includes('slot gacor'));
+  assert.equal(defaultSettings().ytAllowedChannels.length, 6);
+  // Pengaturan tersimpan tidak ditimpa daftar bawaan.
+  assert.deepEqual(normalizeSettings({ ytHiddenWords: [], ytAllowedChannels: [] }).ytAllowedChannels, []);
 });
 
 test('filter bahasa dinormalisasi', () => {

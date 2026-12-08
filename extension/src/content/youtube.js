@@ -560,17 +560,25 @@
   async function customHome() {
     const s = ks.settings;
     const browse = document.querySelector('ytd-browse[page-subtype="home"]');
-    const existing = document.getElementById('ks-home');
     // Panel tampil bila beranda disembunyikan, mode whitelist, atau ada channel favorit.
     const active = s && (s.hideHomeFeed || s.ytChannelWhitelist || homeChannels(s).length) && location.pathname === '/' && browse;
-    if (!active) { if (existing) existing.remove(); return; }
-    const st = await refreshHomeStatus();
-    if (existing && existing.parentElement === browse && existing.dataset.sig === homeSignature(s)) return;
-    if (existing) existing.remove();
-    const root = renderHome(s, st);
-    browse.prepend(root);
-    loadShelves(root, s);
+    if (!active) { for (const p of document.querySelectorAll('#ks-home')) p.remove(); return; }
+    if (homeBusy) return; // run() bisa terpanggil lagi selama menunggu status: cegah panel ganda
+    homeBusy = true;
+    try {
+      const st = await refreshHomeStatus();
+      const panels = [...document.querySelectorAll('#ks-home')];
+      const cur = panels[0];
+      if (panels.length === 1 && cur.parentElement === browse && cur.dataset.sig === homeSignature(s)) return;
+      for (const p of panels) p.remove();
+      const root = renderHome(s, st);
+      browse.prepend(root);
+      loadShelves(root, s);
+    } finally {
+      homeBusy = false;
+    }
   }
+  let homeBusy = false;
 
   // ---------- loop ----------
   let scheduled = false;

@@ -52,6 +52,17 @@ export const DEFAULT_PRIMARY_LANG = 'id';
 export const DEFAULT_LANGS = ['en']; // bahasa tambahan selain bahasa utama
 
 /** Tombol topik di beranda pilihan YouTube. Kata pencarian = teks tanpa emoji di depan. */
+// Channel favorit bawaan (dicek ada & punya video biasa, Des 2026).
+export const DEFAULT_YT_CHANNELS = [
+  '@pokemonindonesiaofficial', '@studyclekids', '@kabieducastudio',
+  '@rikotheseries', '@belajarbersamakinderflix', '@marbeleducastudio'
+];
+// Kata tersembunyi YouTube bawaan (dicocokkan sebagai bagian teks: "porn" juga menangkap "porno").
+export const DEFAULT_YT_HIDDEN_WORDS = [
+  'porn', 'porno', 'bokep', 'bugil', 'telanjang', 'mesum', 'hentai', 'xxx', 'nsfw', 'onlyfans',
+  'judi', 'togel', 'slot gacor', 'situs slot', 'casino', 'sbobet', 'poker online', 'anomaly', 'anomali'
+];
+
 export const DEFAULT_HOME_TOPICS = [
   '🎵 Lagu anak', '🔬 Sains untuk anak', '📚 Belajar membaca', '🧮 Belajar berhitung',
   '🎨 Belajar menggambar', '📖 Dongeng anak'
@@ -146,9 +157,9 @@ export function defaultSettings() {
     keywords: [...DEFAULT_KEYWORDS],
     customBlocklist: [],
     allowlist: [...DEFAULT_ALLOWLIST],
-    ytAllowedChannels: [],
+    ytAllowedChannels: [...DEFAULT_YT_CHANNELS],
     ytBlockedChannels: [],
-    ytHiddenWords: [],
+    ytHiddenWords: [...DEFAULT_YT_HIDDEN_WORDS],
     ytLangFilter: false,
     ytLangStrict: false,
     ytPrimaryLang: DEFAULT_PRIMARY_LANG,
